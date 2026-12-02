@@ -1,10 +1,10 @@
 // Datos: donde sueltas los archivos cada día y haces copia de seguridad.
-import { el, limpiar, COP, NUM, descargar, hoy, uid } from '../util.js?v=202612012012';
-import { leerArchivo, leerDropi, leerMeta, fusionarPedidos } from '../parse.js?v=202612012012';
-import { leerTexto, leerFilas, fusionar as fusionarWallet, saldoActual } from '../wallet.js?v=202612012012';
-import { setPedidos, setCampanas, setWallet, setSaldo, setOtraPlata, setCfg, exportar, importar, borrarTodo, DEFECTOS } from '../store.js?v=202612012012';
-import { banda, kpi } from '../ui.js?v=202612012012';
-import { C } from '../charts.js?v=202612012012';
+import { el, limpiar, COP, NUM, descargar, hoy, uid } from '../util.js?v=202612012214';
+import { leerArchivo, leerDropi, leerMeta, fusionarPedidos } from '../parse.js?v=202612012214';
+import { leerTexto, leerFilas, fusionar as fusionarWallet, saldoActual } from '../wallet.js?v=202612012214';
+import { setPedidos, setCampanas, setWallet, setSaldo, setOtraPlata, setCfg, exportar, importar, borrarTodo, DEFECTOS } from '../store.js?v=202612012214';
+import { banda, kpi } from '../ui.js?v=202612012214';
+import { C } from '../charts.js?v=202612012214';
 
 function zona({ titulo, texto, onArchivo, acepta }) {
   const inp = el('input', { type: 'file', accept: acepta, class: 'hide' });

@@ -1,6 +1,6 @@
 // Piezas visuales que se repiten en todas las páginas.
-import { el, limpiar, corto, descargar, COP, COPk, PCT } from './util.js?v=202612012012';
-import { donut } from './charts.js?v=202612012012';
+import { el, limpiar, corto, descargar, COP, COPk, PCT } from './util.js?v=202612012214';
+import { donut } from './charts.js?v=202612012214';
 
 export const TEMAS = [
   { id: 'noche', nombre: 'Noche', muestra: 'linear-gradient(135deg,#5b9dff,#a855f7)' },

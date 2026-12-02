@@ -1,8 +1,8 @@
 // Meta: en qué se va la pauta, campaña por campaña y anuncio por anuncio.
-import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012012';
-import { calcular, serieDiaria, agruparMeta } from '../metrics.js?v=202612012012';
-import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012012';
-import { banda, kpi, tabla } from '../ui.js?v=202612012012';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012214';
+import { calcular, serieDiaria, agruparMeta } from '../metrics.js?v=202612012214';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012214';
+import { banda, kpi, tabla } from '../ui.js?v=202612012214';
 
 export function meta(cont, S, rango) {
   limpiar(cont);

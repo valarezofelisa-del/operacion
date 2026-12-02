@@ -1,10 +1,10 @@
 // Escalado: hasta dónde le puedes meter, paso a paso, sin quedarte sin saldo.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012012';
-import { calcular, agruparMeta } from '../metrics.js?v=202612012012';
-import { saldoActual } from '../wallet.js?v=202612012012';
-import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012012';
-import { columnas, leyenda, C } from '../charts.js?v=202612012012';
-import { banda, kpi, tabla } from '../ui.js?v=202612012012';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012214';
+import { calcular, agruparMeta } from '../metrics.js?v=202612012214';
+import { saldoActual } from '../wallet.js?v=202612012214';
+import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012214';
+import { columnas, leyenda, C } from '../charts.js?v=202612012214';
+import { banda, kpi, tabla } from '../ui.js?v=202612012214';
 
 const LUZ = { verde: { bg: 'var(--ok)', ic: '✓' }, amarillo: { bg: 'var(--warn)', ic: '!' },
   rojo: { bg: 'var(--bad)', ic: '×' }, gris: { bg: 'var(--dim)', ic: '?' } };

@@ -94,29 +94,44 @@ export const esDevuelto = p => p.estatus === DEVOLUCION || p.estatus.includes('D
 export const enCamino = p => !esEntregado(p) && !esCancelado(p) && !esDevuelto(p);
 
 // ---- Meta / Lucid -------------------------------------------------------
+// "inactive" contiene "active", así que se descarta primero.
+function entrega(v) {
+  const t = norm(v);
+  if (!t) return null;
+  if (/INACTIV|NO ACTIV|DESACTIV|APAGAD|PAUSAD|OFF/.test(t)) return false;
+  if (/ACTIV|ENTREGANDO|ACTIVE|ON/.test(t)) return true;
+  return null;
+}
 // Acepta el export de Meta Ads Manager o un CSV propio con columnas equivalentes.
 export function leerMeta(buf, nombreArchivo) {
   const filas = aFilas(buf, nombreArchivo);
   if (!filas.length) throw new Error('El archivo no tiene filas.');
   const mapa = indexar(filas[0]);
-  const tieneGasto = ['IMPORTE GASTADO (COP)', 'IMPORTE GASTADO', 'GASTO', 'AMOUNT SPENT (COP)', 'AMOUNT SPENT', 'SPEND', 'INVERSION', 'INVERSIÓN']
-    .some(n => mapa[norm(n)] !== undefined);
+  const COLS_GASTO = ['IMPORTE GASTADO (COP)', 'IMPORTE GASTADO', 'MONTO GASTADO (COP)', 'MONTO GASTADO',
+    'GASTO', 'AMOUNT SPENT (COP)', 'AMOUNT SPENT', 'SPEND', 'INVERSION', 'INVERSIÓN'];
+  const tieneGasto = COLS_GASTO.some(n => mapa[norm(n)] !== undefined);
   if (!tieneGasto) throw new Error('No encontré una columna de gasto (importe gastado / spend / inversión).');
 
   return filas.map(f => {
-    const gasto = numero(col(f, mapa, 'IMPORTE GASTADO (COP)', 'IMPORTE GASTADO', 'GASTO', 'AMOUNT SPENT (COP)', 'AMOUNT SPENT', 'SPEND', 'INVERSION', 'INVERSIÓN'));
+    const gasto = numero(col(f, mapa, ...COLS_GASTO));
     const imp = numero(col(f, mapa, 'IMPRESIONES', 'IMPRESSIONS'));
     const clics = numero(col(f, mapa, 'CLICS EN EL ENLACE', 'CLICS', 'LINK CLICKS', 'CLICKS'));
-    const msgs = numero(col(f, mapa, 'CONVERSACIONES', 'MENSAJES', '# MENSAJES', 'MESSAGING CONVERSATIONS STARTED', 'RESULTADOS', 'RESULTS'));
+    const msgs = numero(col(f, mapa, 'CONVERSACIONES', 'MENSAJES', '# MENSAJES',
+      'MESSAGING CONVERSATIONS STARTED', 'RESULTADOS', 'RESULTS', 'RESULTADOS (INICIALES)'));
     const ventas = numero(col(f, mapa, 'VENTAS', 'COMPRAS', 'PURCHASES', 'PEDIDOS'));
     const ingreso = numero(col(f, mapa, 'VALOR DE CONVERSION', 'VALOR DE CONVERSIÓN', 'TOTAL VENTAS', 'CONVERSION VALUE', 'INGRESO'));
     return {
-      fecha: fecha(col(f, mapa, 'DIA', 'DÍA', 'FECHA', 'DATE', 'REPORTING STARTS')),
+      fecha: fecha(col(f, mapa, 'DIA', 'DÍA', 'FECHA', 'DATE', 'REPORTING STARTS', 'INICIO DEL INFORME')),
       campana: String(col(f, mapa, 'NOMBRE DE LA CAMPANA', 'NOMBRE DE LA CAMPAÑA', 'CAMPANA', 'CAMPAÑA', 'CAMPAIGN NAME') ?? 'Sin campaña').trim(),
       conjunto: String(col(f, mapa, 'NOMBRE DEL CONJUNTO DE ANUNCIOS', 'CONJUNTO', 'AD SET NAME') ?? '').trim(),
       anuncio: String(col(f, mapa, 'NOMBRE DEL ANUNCIO', 'ANUNCIO', 'AD NAME') ?? '').trim(),
       gasto, impresiones: imp, clics, mensajes: msgs, ventas, ingreso,
-      alcance: numero(col(f, mapa, 'ALCANCE', 'REACH'))
+      alcance: numero(col(f, mapa, 'ALCANCE', 'REACH')),
+      frecuencia: numero(col(f, mapa, 'FRECUENCIA', 'FREQUENCY')),
+      // "active" / "inactive" en el export de Meta: ojo que uno contiene al otro
+      activa: entrega(col(f, mapa, 'ENTREGA DE LA CAMPANA', 'ENTREGA DE LA CAMPAÑA',
+        'ENTREGA DEL CONJUNTO DE ANUNCIOS', 'ENTREGA DEL ANUNCIO',
+        'CAMPAIGN DELIVERY', 'AD SET DELIVERY', 'AD DELIVERY', 'ENTREGA'))
     };
   }).filter(r => r.gasto > 0 || r.ventas > 0 || r.mensajes > 0);
 }
