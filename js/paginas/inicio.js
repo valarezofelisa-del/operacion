@@ -25,13 +25,26 @@ export function inicio(cont, S, rango) {
   const B = el('div', { class: 'inner pad-top fade' });
   cont.append(B);
 
+  // ---- círculo filtrable: dónde está la plata ----------------------------
+  B.append(el('p', { class: 'sub', style: { marginTop: '0' } },
+    'Toca cualquier renglón de la derecha para sacarlo o meterlo al círculo. Lo que apagues se queda apagado la próxima vez que entres.'));
+  B.append(circulo('inicio', [
+    { id: 'cayo', nombre: 'Ya cayó', valor: m.ganCobrada, color: C(2), icono: '✓', nota: `${m.nEntregados} pedidos entregados y pagados` },
+    { id: 'porcaer', nombre: 'Por caer', valor: m.ganPorCobrar, color: C(1), icono: '→', nota: `${m.nCamino} en camino, al ${PCT(m.tasaUsada * 100)} de entrega` },
+    { id: 'nocae', nombre: 'No va a caer', valor: Math.abs(m.ganCaida) + m.ganEnCamino * (1 - m.tasaUsada), color: C(8), icono: '×', nota: `${m.nCancelados} cancelados, ${m.nDevueltos} devueltos y lo que se caiga` },
+    { id: 'devol', nombre: 'Gasto por devolución', valor: m.costoDev, color: C(4), icono: '↩', nota: `${NUM(m.devTotales, 0)} devoluciones a ${COP(S.cfg.costoDevolucion)}` },
+    { id: 'pauta', nombre: 'Pauta', valor: m.pauta, color: C(5), icono: '◈', nota: 'Lo que metiste en Meta' },
+    { id: 'herr', nombre: 'Herramientas', valor: m.herramientas, color: C(7), icono: '⚙', nota: 'Prorrateadas al período' }
+  ], { centroTexto: 'En el círculo', tam: 260, grosor: 34, etiqueta: 'Dónde está la plata del período' }));
+
   // ---- cuánta plata tengo -----------------------------------------------
+  B.append(el('h2', {}, 'La plata que tengo'));
   const enDropi = saldoActual(S.wallet) ?? S.saldoManual;
   const otra = (S.otraPlata || []).reduce((t, x) => t + (+x.valor || 0), 0);
   const tengo = (enDropi ?? 0) + otra;
   B.append(el('div', { class: 'saldo' },
     el('div', {},
-      el('span', { class: 'k' }, el('span', { class: 'pip' }), 'La plata que tengo hoy'),
+      el('span', { class: 'k' }, el('span', { class: 'pip' }), 'Disponible ahora mismo'),
       el('span', { class: 'v' }, enDropi == null && !otra ? 'Sin registrar' : COP(tengo)),
       el('div', { class: 'desglose' },
         el('span', {}, 'En el wallet de Dropi', el('b', {}, enDropi == null ? '—' : COP(enDropi))),
@@ -40,18 +53,6 @@ export function inicio(cont, S, rango) {
         el('span', {}, 'Si todo entra', el('b', {}, COP(tengo + m.ganPorCobrar))))),
     el('div', {}, el('span', { class: 's' },
       enDropi == null ? 'Pega el movimiento de tu wallet en Datos' : 'Último movimiento del wallet'))));
-
-  // ---- círculo filtrable: dónde está la plata ----------------------------
-  B.append(el('h2', {}, 'Dónde está la plata'),
-    el('p', { class: 'sub' }, 'Toca cualquier renglón de la derecha para sacarlo o meterlo al círculo. Lo que apagues se queda apagado la próxima vez que entres.'));
-  B.append(circulo('inicio', [
-    { id: 'cayo', nombre: 'Ya cayó', valor: m.ganCobrada, color: C(2), icono: '✓', nota: `${m.nEntregados} pedidos entregados y pagados` },
-    { id: 'porcaer', nombre: 'Por caer', valor: m.ganPorCobrar, color: C(1), icono: '→', nota: `${m.nCamino} en camino, al ${PCT(m.tasaUsada * 100)} de entrega` },
-    { id: 'nocae', nombre: 'No va a caer', valor: Math.abs(m.ganCaida) + m.ganEnCamino * (1 - m.tasaUsada), color: C(8), icono: '×', nota: `${m.nCancelados} cancelados, ${m.nDevueltos} devueltos y lo que se caiga` },
-    { id: 'devol', nombre: 'Gasto por devolución', valor: m.costoDev, color: C(4), icono: '↩', nota: `${NUM(m.devTotales, 0)} devoluciones a ${COP(S.cfg.costoDevolucion)}` },
-    { id: 'pauta', nombre: 'Pauta', valor: m.pauta, color: C(5), icono: '◈', nota: 'Lo que metiste en Meta' },
-    { id: 'herr', nombre: 'Herramientas', valor: m.herramientas, color: C(7), icono: '⚙', nota: 'Prorrateadas al período' }
-  ], { centroTexto: 'En el círculo', tam: 220, grosor: 30, etiqueta: 'Dónde está la plata del período' }));
 
   // ---- plata libre, paso a paso ----------------------------------------
   B.append(el('h2', {}, 'Tu plata libre, paso a paso'),
