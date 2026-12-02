@@ -4,9 +4,11 @@ Panel para manejar un negocio de dropshipping en Colombia: pedidos, pauta, flujo
 
 No necesita servidor, base de datos ni instalar nada. Es HTML y JavaScript puro: se publica gratis en GitHub Pages y los datos quedan guardados en tu navegador.
 
-## Las 4 páginas
+## Las páginas
 
-**Inicio** — El círculo de arriba parte tu ganancia estimada en cuatro: lo ya cobrado, lo que está por cobrar, lo ya caído (cancelados y devueltos) y lo que se va a ir en devoluciones. Abajo, lo importante del período (ganado, movido, gastado, tasa de entrega, CPA real, margen), el ritmo diario, la lista de pedidos en camino ordenada del más viejo al más nuevo, y el resumen mes a mes.
+**Inicio** — El círculo de arriba parte tu ganancia estimada en cuatro: lo que **ya cayó**, lo que está **por caer**, lo que **no va a caer** (cancelados, devueltos y lo que se caiga de lo que va en camino) y el gasto por devolución. Debajo, la plata libre paso a paso, lo importante del período, el ritmo diario y el resumen mes a mes.
+
+**Logística** — Todo lo que tiene que ver con pedidos. Tablero de por entregar, atrasados, novedades y plata en riesgo; cómo se reparten los estados; por qué se traban; desempeño por transportadora y por departamento; y la lista completa con filtros para ver solo los que están en reparto, en oficina, en bodega, con novedad o atrasados. Las tablas se ordenan tocando la columna, se buscan y se bajan en CSV.
 
 **Meta** — En qué se va la pauta. Gasto contra ganancia día por día, y tablas por campaña, por conjunto y por anuncio con CPA, costo por mensaje, cierre, CPM, CTR y ROAS. Los anuncios cuyo CPA pasa tu techo salen marcados en rojo.
 
@@ -14,7 +16,9 @@ No necesita servidor, base de datos ni instalar nada. Es HTML y JavaScript puro:
 
 **Finanzas** — Gastos diarios, flujo de caja con la caja acumulada, en qué se va la plata y la respuesta a la pregunta de fondo: si el negocio es rentable juntando ganancia, gasto y flujo. Aquí también registras pauta, devoluciones y retiros.
 
-Y una quinta, **Datos**, donde sueltas los archivos y haces copia de seguridad.
+Y **Datos**, donde sueltas los archivos y haces copia de seguridad.
+
+Arriba a la izquierda hay cinco temas de color (Noche, Aurora, Atardecer, Menta, Claro). El que elijas se guarda.
 
 ## Uso diario
 
@@ -70,7 +74,8 @@ js/
   metrics.js      todos los cálculos del negocio
   charts.js       gráficas en SVG, sin librerías
   util.js         formato de pesos, fechas y helpers
-  paginas/        inicio, meta, calculadora, finanzas, datos
+  ui.js           banda, tarjetas, tablas ordenables, filtros
+  paginas/        inicio, logistica, meta, calculadora, finanzas, datos
 ```
 
 Única dependencia externa: [SheetJS](https://sheetjs.com/) por CDN, para leer archivos `.xlsx`.

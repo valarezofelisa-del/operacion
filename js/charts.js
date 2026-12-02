@@ -4,7 +4,9 @@ import { el, limpiar, COPk, NUM } from './util.js';
 const NS = 'http://www.w3.org/2000/svg';
 const s = (t, a = {}) => { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, v); return n; };
 
-export const PALETA = ['#5b9dff', '#2dd4a7', '#f0b429', '#f2555a', '#a855f7', '#22d3ee', '#fb923c', '#94a3b8'];
+// Los colores vienen del tema activo (css/app.css), así cambian con el selector.
+export const C = n => `var(--c${((n - 1) % 8) + 1})`;
+export const PALETA = [C(1), C(2), C(3), C(4), C(5), C(6), C(7), C(8)];
 
 let tip;
 function tooltip() {
@@ -44,10 +46,10 @@ export function donut(cont, datos, { centro, etiqueta, tam = 200, grosor = 26 } 
       const [x1, y1] = p(a0, R), [x2, y2] = p(a1, R), [x3, y3] = p(a1, r), [x4, y4] = p(a0, r);
       const path = s('path', {
         d: `M${x1} ${y1}A${R} ${R} 0 ${grande} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${grande} 0 ${x4} ${y4}Z`,
-        fill: d.color, opacity: .92, style: 'cursor:pointer;transition:opacity .12s'
+        fill: d.color, opacity: .95, style: 'cursor:pointer;transition:opacity .14s,transform .14s;transform-origin:center'
       });
-      path.addEventListener('mouseenter', () => path.setAttribute('opacity', '1'));
-      path.addEventListener('mouseleave', () => path.setAttribute('opacity', '.92'));
+      path.addEventListener('mouseenter', () => { path.setAttribute('opacity', '1'); path.style.transform = 'scale(1.035)'; });
+      path.addEventListener('mouseleave', () => { path.setAttribute('opacity', '.95'); path.style.transform = 'none'; });
       enlazar(path, `${d.nombre}\n${COPk(d.valor)}  ·  ${(v / total * 100).toFixed(1).replace('.', ',')}%`);
       svg.append(path);
       a0 = a1;
@@ -87,14 +89,15 @@ export function columnas(cont, filas, opts = {}) {
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': etiqueta });
 
+  const anima = matchMedia('(prefers-reduced-motion: no-preference)').matches;
   const n = filas.length, paso = iw / n, bw = Math.max(2, Math.min(28, paso * .72 / Math.max(1, series.length)));
   const maxY = Math.max(1, ...filas.flatMap(f => series.map(sr => Math.abs(+f[sr.campo] || 0))));
   const Y = v => m.t + ih - (v / maxY) * ih;
 
   for (let i = 0; i <= 4; i++) {
     const y = m.t + ih - (i / 4) * ih;
-    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: 'var(--line)', 'stroke-dasharray': i ? '2 4' : null }));
-    const tx = s('text', { x: m.l - 7, y: y + 4, 'text-anchor': 'end', fill: 'var(--dim)', 'font-size': 10 });
+    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: 'var(--line)', 'stroke-dasharray': i ? '2 5' : null }));
+    const tx = s('text', { x: m.l - 7, y: y + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 10.5 });
     tx.textContent = formatoY(maxY * i / 4); svg.append(tx);
   }
 
@@ -102,11 +105,16 @@ export function columnas(cont, filas, opts = {}) {
     const x0 = m.l + i * paso + (paso - bw * series.length) / 2;
     series.forEach((sr, j) => {
       const v = +f[sr.campo] || 0, h = Math.max(0, (Math.abs(v) / maxY) * ih);
-      const rect = s('rect', { x: x0 + j * bw, y: Y(Math.abs(v)), width: Math.max(1, bw - 1.5), height: h, rx: 2, fill: sr.color, opacity: .9 });
+      const rect = s('rect', { x: x0 + j * bw, y: Y(Math.abs(v)), width: Math.max(1, bw - 1.5), height: h, rx: 4, fill: sr.color, opacity: .92 });
+      if (anima) {
+        rect.setAttribute('y', Y(0)); rect.setAttribute('height', 0);
+        rect.style.transition = `y .5s var(--ease) ${i * 14}ms, height .5s var(--ease) ${i * 14}ms`;
+        requestAnimationFrame(() => { rect.setAttribute('y', Y(Math.abs(v))); rect.setAttribute('height', h); });
+      }
       svg.append(rect);
     });
     if (n <= 20 || i % Math.ceil(n / 14) === 0) {
-      const tx = s('text', { x: m.l + i * paso + paso / 2, y: H - 9, 'text-anchor': 'middle', fill: 'var(--dim)', 'font-size': 10 });
+      const tx = s('text', { x: m.l + i * paso + paso / 2, y: H - 9, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10.5 });
       tx.textContent = f.etiqueta; svg.append(tx);
     }
   });
@@ -121,7 +129,7 @@ export function columnas(cont, filas, opts = {}) {
     filas.forEach((f, i) => svg.append(s('circle', { cx: m.l + i * paso + paso / 2, cy: Y2(+f[linea.campo] || 0), r: 2.5, fill: linea.color })));
     for (let i = 0; i <= 3; i++) {
       const v = lo + (span * i / 3);
-      const tx = s('text', { x: W - m.r + 7, y: Y2(v) + 4, fill: 'var(--dim)', 'font-size': 10 });
+      const tx = s('text', { x: W - m.r + 7, y: Y2(v) + 4, fill: 'var(--muted)', 'font-size': 10.5 });
       tx.textContent = formatoY(v); svg.append(tx);
     }
   }

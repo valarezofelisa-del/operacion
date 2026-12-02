@@ -1,29 +1,30 @@
 // Calculadora: cuánto puedo gastar en pauta por día sin quedarme corto.
-import { el, limpiar, COP, COPk, PCT, NUM } from '../util.js';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js';
 import { calcular } from '../metrics.js';
-import { barras, PALETA } from '../charts.js';
+import { barras, PALETA, C } from '../charts.js';
+import { banda, kpi, tabla } from '../ui.js';
 import { setCfg } from '../store.js';
-
-const tarjeta = (k, v, sub, cls) => el('div', { class: 'card' },
-  el('span', { class: 'k' }, k), el('span', { class: 'v' + (cls ? ' ' + cls : '') }, v),
-  sub && el('span', { class: 's' }, sub));
 
 export function calculadora(cont, S, rango, repintar) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
 
-  cont.append(el('h1', {}, 'Calculadora de pauta'),
-    el('p', { class: 'lede' }, 'Cuánto puedes gastar al día sin trabajar gratis. Todo sale de tus números reales: puedes mover los supuestos y ver qué pasa.'));
+  cont.append(banda('Calculadora de pauta',
+    'Cuánto puedes gastar al día sin trabajar gratis. Todo sale de tus números reales: mueve los supuestos y mira qué pasa.',
+    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico'));
+  const cont0 = cont;
+  cont = el('div', { class: 'inner pad-top fade' });
+  cont0.append(cont);
 
   if (!S.pedidos.length) { cont.append(el('div', { class: 'empty' }, 'Carga primero el export de Dropi en Datos.')); return; }
 
   // ---- techo y objetivo ------------------------------------------------
   cont.append(el('div', { class: 'grid g4' },
-    tarjeta('Margen de envío', COP(m.margenEnvio), 'Por pedido, después de proveedor y flete'),
-    tarjeta('CPA máximo', COP(m.margenPlata), 'Aquí ganas exactamente cero', 'wrn'),
-    tarjeta('CPA que pagas hoy', COP(m.cpaMeta), m.cpaMeta != null && m.margenPlata ? `${PCT(m.cpaMeta / m.margenPlata * 100)} de tu techo` : null,
-      m.cpaMeta > m.margenPlata ? 'neg' : 'pos'),
-    tarjeta('CPA objetivo', COP(m.cpaObjetivo), `${S.cfg.cpaObjetivoPct}% del techo`)));
+    kpi('Margen de envío', COP(m.margenEnvio), 'Por pedido, después de proveedor y flete', { ac: C(1) }),
+    kpi('CPA máximo', COP(m.margenPlata), 'Aquí ganas exactamente cero', { ac: C(3), estado: 'wrn' }),
+    kpi('CPA que pagas hoy', COP(m.cpaMeta), m.cpaMeta != null && m.margenPlata ? `${PCT(m.cpaMeta / m.margenPlata * 100)} de tu techo` : null,
+      { ac: C(5), estado: m.cpaMeta > m.margenPlata ? 'neg' : 'pos' }),
+    kpi('CPA objetivo', COP(m.cpaObjetivo), `${S.cfg.cpaObjetivoPct}% del techo`, { ac: C(2) })));
 
   cont.append(el('div', { class: 'note' },
     `Cada pedido que generas deja ${COP(m.margenEnvio)} de margen de envío. Después de que el ${PCT(100 - m.tasaUsada * 100)} no se entrega, de pagar las devoluciones y las herramientas, quedan ${COP(m.margenPlata)} para pagar pauta y para ti. Ese es el techo: si tu CPA lo toca, trabajas gratis.`));
@@ -31,11 +32,11 @@ export function calculadora(cont, S, rango, repintar) {
   // ---- a dónde va cada peso -------------------------------------------
   const devPorPedido = m.nPedidos ? (m.despachados / m.nPedidos) * (1 - m.tasaUsada) * S.cfg.costoDevolucion : 0;
   const reparto = [
-    { nombre: 'Pauta', valor: m.cpaMeta || 0, color: PALETA[0] },
-    { nombre: 'No entregado', valor: (m.margenEnvio || 0) * (1 - m.tasaUsada), color: PALETA[7] },
-    { nombre: 'Devoluciones', valor: devPorPedido, color: PALETA[3] },
-    { nombre: 'Herramientas', valor: m.nPedidos ? m.herramientas / m.nPedidos : 0, color: PALETA[4] },
-    { nombre: 'Te queda', valor: m.nPedidos ? m.plataLibre / m.nPedidos : 0, color: PALETA[1] }
+    { nombre: 'Pauta', valor: m.cpaMeta || 0, color: C(1) },
+    { nombre: 'No entregado', valor: (m.margenEnvio || 0) * (1 - m.tasaUsada), color: C(8) },
+    { nombre: 'Devoluciones', valor: devPorPedido, color: C(4) },
+    { nombre: 'Herramientas', valor: m.nPedidos ? m.herramientas / m.nPedidos : 0, color: C(5) },
+    { nombre: 'Te queda', valor: m.nPedidos ? m.plataLibre / m.nPedidos : 0, color: C(2) }
   ];
   cont.append(el('h2', {}, 'A dónde va cada peso de margen'),
     el('p', { class: 'sub' }, `Reparto del margen de envío de ${COP(m.margenEnvio)} por cada pedido que generas.`));
@@ -51,28 +52,23 @@ export function calculadora(cont, S, rango, repintar) {
     { nombre: 'Conservador', pct: 40 },
     { nombre: 'Objetivo', pct: S.cfg.cpaObjetivoPct },
     { nombre: 'Agresivo', pct: 75 }
-  ];
-  const t = el('table');
-  t.append(el('thead', {}, el('tr', {},
-    ['Escenario', 'CPA tope', 'Pauta/día', 'Pauta/mes', 'Pedidos/día', 'Te queda/pedido', 'Plata libre/día', 'Plata libre/mes'].map(h => el('th', {}, h)))));
-  const tb = el('tbody');
-  esc.forEach(e => {
+  ].map(e => {
     const cpa = m.margenPlata * e.pct / 100;
-    const pautaDia = cpa * m.pedidosDia;
     const queda = m.margenPlata - cpa;
-    const libreDia = queda * m.pedidosDia;
-    tb.append(el('tr', {},
-      el('th', { scope: 'row' }, e.nombre + (e.pct === S.cfg.cpaObjetivoPct ? ' ←' : '')),
-      el('td', { class: 'num' }, COP(cpa)),
-      el('td', { class: 'num' }, COP(pautaDia)),
-      el('td', { class: 'num' }, COPk(pautaDia * 30)),
-      el('td', { class: 'num' }, NUM(m.pedidosDia, 1)),
-      el('td', { class: 'num pos' }, COP(queda)),
-      el('td', { class: 'num' }, COP(libreDia)),
-      el('td', { class: 'num' }, COPk(libreDia * 30))));
+    return { escenario: e.nombre + (e.pct === S.cfg.cpaObjetivoPct ? '  ←' : ''), cpa,
+      pautaDia: cpa * m.pedidosDia, pautaMes: cpa * m.pedidosDia * 30, pedidosDia: m.pedidosDia,
+      queda, libreDia: queda * m.pedidosDia, libreMes: queda * m.pedidosDia * 30 };
   });
-  t.append(tb);
-  cont.append(el('div', { class: 'tw' }, t));
+  cont.append(tabla(esc, [
+    { k: 'escenario', t: 'Escenario', num: false },
+    { k: 'cpa', t: 'CPA tope', fmt: COP },
+    { k: 'pautaDia', t: 'Pauta/día', fmt: COP },
+    { k: 'pautaMes', t: 'Pauta/mes', fmt: COPk },
+    { k: 'pedidosDia', t: 'Pedidos/día', fmt: v => NUM(v, 1) },
+    { k: 'queda', t: 'Te queda/pedido', fmt: COP, cel: r => el('span', { class: 'pos' }, COP(r.queda)) },
+    { k: 'libreDia', t: 'Plata libre/día', fmt: COP },
+    { k: 'libreMes', t: 'Plata libre/mes', fmt: COPk }
+  ], { buscar: false, csv: 'escenarios.csv' }));
 
   // ---- simulador --------------------------------------------------------
   cont.append(el('h2', {}, 'Simulador'),
@@ -96,10 +92,10 @@ export function calculadora(cont, S, rango, repintar) {
     const cpaR = entregas ? pauta / entregas : 0;
     limpiar(salida);
     salida.append(
-      tarjeta('Plata libre al día', COP(libre), libre >= 0 ? 'Da' : 'No da: estás poniendo plata', libre >= 0 ? 'pos' : 'neg'),
-      tarjeta('Al mes', COPk(libre * 30), '30 días a este ritmo', libre >= 0 ? 'pos' : 'neg'),
-      tarjeta('CPA resultante', COP(cpa), `Real por entregado ${COP(cpaR)}`, cpa > m.margenPlata ? 'neg' : 'pos'),
-      tarjeta('Entregas al día', NUM(entregas, 1), `${NUM(entregas * 7, 1)} por semana`));
+      kpi('Plata libre al día', COP(libre), libre >= 0 ? 'Da' : 'No da: estás poniendo plata', { ac: libre >= 0 ? C(2) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
+      kpi('Al mes', COPk(libre * 30), '30 días a este ritmo', { ac: libre >= 0 ? C(2) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
+      kpi('CPA resultante', COP(cpa), `Real por entregado ${COP(cpaR)}`, { ac: C(3), estado: cpa > m.margenPlata ? 'neg' : 'pos' }),
+      kpi('Entregas al día', NUM(entregas, 1), `${NUM(entregas * 7, 1)} por semana`, { ac: C(6) }));
     if (libre < 0) salida.append(el('div', { class: 'note w', style: { gridColumn: '1/-1' } },
       `Con esos números pierdes ${COP(-libre)} al día. Para quedar en cero necesitas o bajar la pauta a ${COP(bruto - dev - herr)}, o subir los pedidos a ${NUM((pauta + herr) / Math.max(.01, (mEnv * tasa - (1 - tasa) * S.cfg.costoDevolucion)), 1)} al día.`));
   }

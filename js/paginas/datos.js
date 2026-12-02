@@ -2,6 +2,8 @@
 import { el, limpiar, COP, NUM, descargar, hoy, uid } from '../util.js';
 import { leerArchivo, leerDropi, leerMeta, fusionarPedidos } from '../parse.js';
 import { setPedidos, setCampanas, setCfg, exportar, importar, borrarTodo, DEFECTOS } from '../store.js';
+import { banda, kpi } from '../ui.js';
+import { C } from '../charts.js';
 
 function zona({ titulo, texto, onArchivo, acepta }) {
   const inp = el('input', { type: 'file', accept: acepta, class: 'hide' });
@@ -16,8 +18,11 @@ function zona({ titulo, texto, onArchivo, acepta }) {
 
 export function datos(cont, S, _rango, repintar) {
   limpiar(cont);
-  cont.append(el('h1', {}, 'Datos'),
-    el('p', { class: 'lede' }, 'Todo vive en este navegador: nada se sube a ningún servidor. Cada mañana sueltas el export nuevo de Dropi y el panel se actualiza solo. Los pedidos se fusionan por ID, así que no pierdes histórico aunque el export traiga solo los últimos días.'));
+  cont.append(banda('Datos',
+    'Todo vive en este navegador: nada se sube a ningún servidor. Cada mañana sueltas el export nuevo de Dropi y el panel se actualiza solo. Los pedidos se fusionan por ID, así que no pierdes histórico aunque el export traiga solo los últimos días.'));
+  const cont0 = cont;
+  cont = el('div', { class: 'inner pad-top fade' });
+  cont0.append(cont);
 
   const aviso = el('div');
   const decir = (txt, mal) => { limpiar(aviso); aviso.append(el('div', { class: 'note' + (mal ? ' w' : '') }, txt)); };
@@ -54,15 +59,13 @@ export function datos(cont, S, _rango, repintar) {
   cont.append(aviso);
 
   cont.append(el('div', { class: 'grid g4', style: { marginTop: '14px' } },
-    el('div', { class: 'card' }, el('span', { class: 'k' }, 'Pedidos cargados'), el('span', { class: 'v' }, NUM(S.pedidos.length)),
-      el('span', { class: 's' }, S.ultimaCarga ? 'Última carga ' + new Date(S.ultimaCarga).toLocaleString('es-CO') : 'Nunca')),
-    el('div', { class: 'card' }, el('span', { class: 'k' }, 'Filas de pauta'), el('span', { class: 'v' }, NUM(S.campanas.length)),
-      el('span', { class: 's' }, S.ultimaCargaMeta ? 'Última carga ' + new Date(S.ultimaCargaMeta).toLocaleString('es-CO') : 'Nunca')),
-    el('div', { class: 'card' }, el('span', { class: 'k' }, 'Movimientos'), el('span', { class: 'v' }, NUM(S.gastos.length)),
-      el('span', { class: 's' }, 'Gastos y retiros registrados')),
-    el('div', { class: 'card' }, el('span', { class: 'k' }, 'Herramientas al mes'),
-      el('span', { class: 'v' }, COP(S.cfg.herramientas.reduce((t, h) => t + h.valor, 0))),
-      el('span', { class: 's' }, S.cfg.herramientas.map(h => h.nombre).join(' · ') || 'Ninguna'))));
+    kpi('Pedidos cargados', NUM(S.pedidos.length),
+      S.ultimaCarga ? 'Última carga ' + new Date(S.ultimaCarga).toLocaleString('es-CO') : 'Nunca', { ac: C(1) }),
+    kpi('Filas de pauta', NUM(S.campanas.length),
+      S.ultimaCargaMeta ? 'Última carga ' + new Date(S.ultimaCargaMeta).toLocaleString('es-CO') : 'Nunca', { ac: C(5) }),
+    kpi('Movimientos', NUM(S.gastos.length), 'Gastos y retiros registrados', { ac: C(3) }),
+    kpi('Herramientas al mes', COP(S.cfg.herramientas.reduce((t, h) => t + h.valor, 0)),
+      S.cfg.herramientas.map(h => h.nombre).join(' · ') || 'Ninguna', { ac: C(2) })));
 
   // ---- herramientas fijas ----------------------------------------------
   cont.append(el('h2', {}, 'Gastos fijos mensuales'),

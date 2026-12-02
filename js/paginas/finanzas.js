@@ -1,76 +1,79 @@
 // Finanzas: gastos diarios, flujo de caja y si el negocio es rentable de verdad.
 import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js';
 import { calcular, serieDiaria, porMes } from '../metrics.js';
-import { columnas, barras, leyenda, PALETA } from '../charts.js';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js';
+import { banda, kpi, tabla } from '../ui.js';
 import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js';
-
-const tarjeta = (k, v, sub, cls) => el('div', { class: 'card' },
-  el('span', { class: 'k' }, k), el('span', { class: 'v' + (cls ? ' ' + cls : '') }, v),
-  sub && el('span', { class: 's' }, sub));
 
 export function finanzas(cont, S, rango, repintar) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
   const serie = serieDiaria(m, S.gastos, S.campanas, S.cfg).map(d => ({ ...d, etiqueta: corto(d.fecha) }));
 
-  cont.append(el('h1', {}, 'Finanzas'),
-    el('p', { class: 'lede' },
-      m.rentable
-        ? `El negocio es rentable en este período: entraron ${COPk(m.ganEstimada)} de ganancia y salieron ${COPk(m.gastoTotal)} en gastos, así que te quedan ${COP(m.plataLibre)}.`
-        : `En este período el negocio no da: ${COPk(m.ganEstimada)} de ganancia contra ${COPk(m.gastoTotal)} de gastos. Vas en ${COP(m.plataLibre)}.`));
+  cont.append(banda('Finanzas',
+    m.rentable
+      ? `El negocio es rentable en este período: entraron ${COPk(m.ganEstimada)} de ganancia y salieron ${COPk(m.gastoTotal)} en gastos, así que te quedan ${COP(m.plataLibre)}.`
+      : `En este período el negocio no da: ${COPk(m.ganEstimada)} de ganancia contra ${COPk(m.gastoTotal)} de gastos. Vas en ${COP(m.plataLibre)}.`,
+    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico'));
+  const cont0 = cont;
+  cont = el('div', { class: 'inner pad-top fade' });
+  cont0.append(cont);
 
   // ---- veredicto -------------------------------------------------------
   cont.append(el('div', { class: 'grid g4' },
-    tarjeta('¿Soy rentable?', m.rentable ? 'Sí' : 'No', `Margen neto ${PCT(m.margenNeto)}`, m.rentable ? 'pos' : 'neg'),
-    tarjeta('Entró', COPk(m.ganEstimada), `${COPk(m.ganCobrada)} cobrada + ${COPk(m.ganPorCobrar)} por cobrar`),
-    tarjeta('Salió', COPk(m.gastoTotal), 'Sin contar retiros'),
-    tarjeta('Quedó', COP(m.plataLibre), `${COP(m.plataLibreDia)} por día`, m.plataLibre >= 0 ? 'pos' : 'neg'),
-    tarjeta('Movido', COPk(m.ventaMovida), `${NUM(m.nPedidos)} pedidos`),
-    tarjeta('Sacado', COPk(m.retiros), 'Retiros tuyos'),
-    tarjeta('En la caja', COP(m.plataLibre - m.retiros), 'Plata libre menos lo que sacaste', (m.plataLibre - m.retiros) >= 0 ? 'pos' : 'neg'),
-    tarjeta('Por cobrar', COPk(m.ganPorCobrar), `${m.nCamino} pedidos en camino`)));
+    kpi('¿Soy rentable?', m.rentable ? 'Sí' : 'No', `Margen neto ${PCT(m.margenNeto)}`, { ac: m.rentable ? C(2) : C(4), estado: m.rentable ? 'pos' : 'neg' }),
+    kpi('Entró', COPk(m.ganEstimada), `${COPk(m.ganCobrada)} ya cayó + ${COPk(m.ganPorCobrar)} por caer`, { ac: C(2) }),
+    kpi('Salió', COPk(m.gastoTotal), 'Sin contar retiros', { ac: C(4) }),
+    kpi('Quedó', COP(m.plataLibre), `${COP(m.plataLibreDia)} por día`, { ac: C(1), estado: m.plataLibre >= 0 ? 'pos' : 'neg' }),
+    kpi('Movido', COPk(m.ventaMovida), `${NUM(m.nPedidos)} pedidos`, { ac: C(6) }),
+    kpi('Sacado', COPk(m.retiros), 'Retiros tuyos', { ac: C(3) }),
+    kpi('En la caja', COP(m.plataLibre - m.retiros), 'Plata libre menos lo que sacaste', { ac: C(5), estado: (m.plataLibre - m.retiros) >= 0 ? 'pos' : 'neg' }),
+    kpi('Por caer', COPk(m.ganPorCobrar), `${m.nCamino} pedidos en camino`, { ac: C(1) })));
 
   // ---- en qué se va la plata ------------------------------------------
   const desglose = [
-    { nombre: 'Pauta', valor: m.pauta, color: PALETA[0] },
-    { nombre: 'Devoluciones', valor: m.costoDev, color: PALETA[3] },
-    { nombre: 'Herramientas', valor: m.herramientas, color: PALETA[4] },
-    { nombre: 'Otros gastos', valor: m.otrosGastos, color: PALETA[6] }
+    { nombre: 'Pauta', valor: m.pauta, color: C(1) },
+    { nombre: 'Devoluciones', valor: m.costoDev, color: C(4) },
+    { nombre: 'Herramientas', valor: m.herramientas, color: C(5) },
+    { nombre: 'Otros gastos', valor: m.otrosGastos, color: C(7) }
   ].filter(d => d.valor > 0);
   cont.append(el('h2', {}, 'En qué se va la plata'),
     el('p', { class: 'sub' }, 'Los retiros no entran aquí: esos son plata tuya saliendo, no un costo de operar. Las herramientas salen de los gastos fijos que configuraste en Datos, así que no las registres también a mano o se contarían dos veces.'));
   const chD = el('div', { class: 'chart' });
-  cont.append(el('div', { class: 'card' }, chD));
+  const dwG = el('div', { class: 'donut-wrap' });
+  cont.append(el('div', { class: 'grid g2' },
+    el('div', { class: 'card' }, chD),
+    el('div', { class: 'card', style: { display: 'grid', placeItems: 'center' } }, dwG)));
   barras(chD, desglose.map(d => ({ ...d, detalle: `${d.nombre}: ${COP(d.valor)} (${PCT(d.valor / m.gastoTotal * 100)} del gasto)` })));
+  donut(dwG, desglose, { tam: 190, grosor: 28, etiqueta: 'Reparto del gasto',
+    centro: { valor: COPk(m.gastoTotal), texto: 'Gastado' } });
 
   // ---- flujo de caja ----------------------------------------------------
   cont.append(el('h2', {}, 'Flujo de caja diario'),
     el('p', { class: 'sub' }, 'Verde es lo que entra el día que Dropi entrega; azul es lo que sale en pauta y gastos. La línea es la caja acumulada: si cruza hacia abajo, estás financiando la operación de tu bolsillo.'));
   const chF = el('div', { class: 'chart' });
   cont.append(el('div', { class: 'card' }, chF,
-    leyenda([{ nombre: 'Entra', color: PALETA[1] }, { nombre: 'Sale', color: PALETA[0] }, { nombre: 'Caja acumulada', color: PALETA[4] }])));
+    leyenda([{ nombre: 'Entra', color: C(2) }, { nombre: 'Sale', color: C(1) }, { nombre: 'Caja acumulada', color: C(5) }])));
   requestAnimationFrame(() => columnas(chF, serie, {
-    series: [{ campo: 'entra', color: PALETA[1] }, { campo: 'sale', color: PALETA[0] }],
-    linea: { campo: 'caja', color: PALETA[4] }, alto: 270, etiqueta: 'Entradas, salidas y caja acumulada por día',
+    series: [{ campo: 'entra', color: C(2) }, { campo: 'sale', color: C(1) }],
+    linea: { campo: 'caja', color: C(5) }, alto: 280, etiqueta: 'Entradas, salidas y caja acumulada por día',
     tip: f => `${f.etiqueta}\nEntra ${COPk(f.entra)}\nSale ${COPk(f.sale)}\nNeto ${COPk(f.neto)}\nCaja ${COPk(f.caja)}`
   }));
 
-  const tf = el('table');
-  tf.append(el('thead', {}, el('tr', {},
-    ['Día', 'Pedidos', 'Entregas', 'Entró', 'Pauta', 'Otros', 'Neto', 'Caja', 'Retiros'].map(h => el('th', {}, h)))));
-  const tfb = el('tbody');
-  [...serie].reverse().forEach(d => tfb.append(el('tr', {},
-    el('th', { scope: 'row' }, corto(d.fecha)),
-    el('td', { class: 'num' }, NUM(d.pedidos)),
-    el('td', { class: 'num' }, NUM(d.entregas)),
-    el('td', { class: 'num pos' }, COP(d.entra)),
-    el('td', { class: 'num' }, COP(-d.pauta)),
-    el('td', { class: 'num' }, COP(-d.otros)),
-    el('td', { class: 'num ' + (d.neto >= 0 ? 'pos' : 'neg') }, COP(d.neto)),
-    el('td', { class: 'num ' + (d.caja >= 0 ? '' : 'neg') }, COP(d.caja)),
-    el('td', { class: 'num' }, d.retiro ? COP(d.retiro) : '—'))));
-  tf.append(tfb);
-  cont.append(el('div', { class: 'tw', style: { marginTop: '12px', maxHeight: '420px', overflowY: 'auto' } }, tf));
+  cont.append(tabla([...serie].reverse().map(d => ({
+    dia: corto(d.fecha), pedidos: d.pedidos, entregas: d.entregas, entra: d.entra,
+    pauta: -d.pauta, otros: -d.otros, neto: d.neto, caja: d.caja, retiro: d.retiro
+  })), [
+    { k: 'dia', t: 'Día', num: false },
+    { k: 'pedidos', t: 'Pedidos', fmt: NUM },
+    { k: 'entregas', t: 'Entregas', fmt: NUM },
+    { k: 'entra', t: 'Entró', fmt: COP, cel: r => el('span', { class: 'pos' }, COP(r.entra)) },
+    { k: 'pauta', t: 'Pauta', fmt: COP },
+    { k: 'otros', t: 'Otros', fmt: COP },
+    { k: 'neto', t: 'Neto', fmt: COP, cel: r => el('span', { class: r.neto >= 0 ? 'pos' : 'neg' }, COP(r.neto)) },
+    { k: 'caja', t: 'Caja', fmt: COP, cel: r => el('span', { class: r.caja >= 0 ? '' : 'neg' }, COP(r.caja)) },
+    { k: 'retiro', t: 'Retiros', fmt: v => v ? COP(v) : '—' }
+  ], { buscar: false, csv: 'flujo-de-caja.csv', alto: '420px' }));
 
   // ---- registrar gasto --------------------------------------------------
   cont.append(el('h2', {}, 'Registrar un movimiento'),
@@ -96,39 +99,38 @@ export function finanzas(cont, S, rango, repintar) {
   // ---- movimientos ------------------------------------------------------
   const G = m._G;
   if (G.length) {
-    cont.append(el('h2', {}, `Movimientos (${G.length})`));
-    const t = el('table');
-    t.append(el('thead', {}, el('tr', {}, ['Fecha', 'Concepto', 'Categoría', 'Valor', ''].map(h => el('th', {}, h)))));
-    const tb = el('tbody');
-    [...G].sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach(g => tb.append(el('tr', {},
-      el('th', { scope: 'row' }, corto(g.fecha)),
-      el('td', { style: { textAlign: 'left' } }, g.concepto),
-      el('td', {}, el('span', { class: 'tag ' + (ES_RETIRO(g.categoria) ? 'go' : g.categoria === 'Pauta' ? 'wr' : 'bd') }, g.categoria)),
-      el('td', { class: 'num' }, COP(g.valor)),
-      el('td', {}, el('button', { class: 'btn sm gho dgr', onclick: () => { delGasto(g.id); repintar(); } }, 'Borrar')))));
-    t.append(tb);
-    cont.append(el('div', { class: 'tw', style: { maxHeight: '420px', overflowY: 'auto' } }, t));
+    cont.append(el('h2', {}, `Movimientos (${G.length})`),
+      el('p', { class: 'sub' }, 'Busca por concepto o categoría, ordena tocando una columna, o bájalo en CSV.'));
+    cont.append(tabla([...G].sort((a, b) => b.fecha.localeCompare(a.fecha)), [
+      { k: 'fecha', t: 'Fecha', num: false, fmt: v => corto(v) },
+      { k: 'concepto', t: 'Concepto', num: false },
+      { k: 'categoria', t: 'Categoría', num: false,
+        cel: r => el('span', { class: 'tag ' + (ES_RETIRO(r.categoria) ? 'go' : r.categoria === 'Pauta' ? 'wr' : r.categoria === 'Devolución' ? 'bd' : 'nt') }, r.categoria) },
+      { k: 'valor', t: 'Valor', fmt: COP },
+      { k: 'id', t: '', num: false, fmt: () => '',
+        cel: r => el('button', { class: 'btn sm gho dgr', onclick: () => { delGasto(r.id); repintar(); } }, 'Borrar') }
+    ], { csv: 'movimientos.csv', alto: '420px' }));
   }
 
   // ---- mes a mes --------------------------------------------------------
   const meses = porMes(S.pedidos, S.gastos, S.campanas, S.cfg);
   if (meses.length) {
     cont.append(el('h2', {}, 'Rentabilidad mes a mes'));
-    const t = el('table');
-    t.append(el('thead', {}, el('tr', {},
-      ['Mes', 'Movido', 'Ganancia', 'Pauta', 'Otros gastos', 'Plata libre', 'Margen', 'Retirado', '¿Rentable?'].map(h => el('th', {}, h)))));
-    const tb = el('tbody');
-    meses.forEach(x => tb.append(el('tr', {},
-      el('th', { scope: 'row' }, mesLargo(x.mes)),
-      el('td', { class: 'num' }, COPk(x.ventaMovida)),
-      el('td', { class: 'num' }, COPk(x.ganEstimada)),
-      el('td', { class: 'num' }, COPk(x.pauta)),
-      el('td', { class: 'num' }, COPk(x.gastoTotal - x.pauta)),
-      el('td', { class: 'num ' + (x.plataLibre >= 0 ? 'pos' : 'neg') }, COPk(x.plataLibre)),
-      el('td', { class: 'num' }, PCT(x.margenNeto)),
-      el('td', { class: 'num' }, COPk(x.retiros)),
-      el('td', {}, el('span', { class: 'tag ' + (x.rentable ? 'ok' : 'bd') }, x.rentable ? 'Sí' : 'No')))));
-    t.append(tb);
-    cont.append(el('div', { class: 'tw' }, t));
+    cont.append(tabla(meses.map(x => ({
+      mes: mesLargo(x.mes), movido: x.ventaMovida, ganancia: x.ganEstimada, pauta: x.pauta,
+      otros: x.gastoTotal - x.pauta, libre: x.plataLibre, margen: x.margenNeto,
+      retirado: x.retiros, rentable: x.rentable
+    })), [
+      { k: 'mes', t: 'Mes', num: false },
+      { k: 'movido', t: 'Movido', fmt: COPk },
+      { k: 'ganancia', t: 'Ganancia', fmt: COPk },
+      { k: 'pauta', t: 'Pauta', fmt: COPk },
+      { k: 'otros', t: 'Otros gastos', fmt: COPk },
+      { k: 'libre', t: 'Plata libre', fmt: COPk, cel: r => el('span', { class: r.libre >= 0 ? 'pos' : 'neg' }, COPk(r.libre)) },
+      { k: 'margen', t: 'Margen', fmt: v => PCT(v) },
+      { k: 'retirado', t: 'Retirado', fmt: COPk },
+      { k: 'rentable', t: '¿Rentable?', num: false, fmt: v => v ? 'Sí' : 'No',
+        cel: r => el('span', { class: 'tag ' + (r.rentable ? 'ok' : 'bd') }, r.rentable ? 'Sí' : 'No') }
+    ], { buscar: false, csv: 'rentabilidad-mensual.csv' }));
   }
 }
