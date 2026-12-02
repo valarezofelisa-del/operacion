@@ -1,15 +1,15 @@
 // Enrutador, navegación y temas.
-import { el, qs, limpiar, hoy } from './util.js';
-import { estado, alCambiar } from './store.js';
-import { leerLook, guardarLook, aplicar } from './look.js';
-import { inicio } from './paginas/inicio.js';
-import { logistica } from './paginas/logistica.js';
-import { meta } from './paginas/meta.js';
-import { calculadora } from './paginas/calculadora.js';
-import { finanzas } from './paginas/finanzas.js';
-import { datos } from './paginas/datos.js';
-import { escaladoPag } from './paginas/escaladoPag.js';
-import { ajustes } from './paginas/ajustes.js';
+import { el, qs, limpiar, hoy } from './util.js?v=202612012002';
+import { estado, alCambiar } from './store.js?v=202612012002';
+import { leerLook, guardarLook, aplicar } from './look.js?v=202612012002';
+import { inicio } from './paginas/inicio.js?v=202612012002';
+import { logistica } from './paginas/logistica.js?v=202612012002';
+import { meta } from './paginas/meta.js?v=202612012002';
+import { calculadora } from './paginas/calculadora.js?v=202612012002';
+import { finanzas } from './paginas/finanzas.js?v=202612012002';
+import { datos } from './paginas/datos.js?v=202612012002';
+import { escaladoPag } from './paginas/escaladoPag.js?v=202612012002';
+import { ajustes } from './paginas/ajustes.js?v=202612012002';
 
 const PAGINAS = [
   { id: 'inicio', nombre: 'Inicio', ic: '◎', c: 'var(--c1)', render: inicio },

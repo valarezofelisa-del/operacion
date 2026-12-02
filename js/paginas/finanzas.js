@@ -1,10 +1,10 @@
 // Finanzas: gastos diarios, flujo de caja y si el negocio es rentable de verdad.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js';
-import { calcular, serieDiaria, porMes } from '../metrics.js';
-import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js';
-import { banda, kpi, tabla, circulo } from '../ui.js';
-import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js';
-import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js?v=202612012002';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012002';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012002';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012002';
+import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js?v=202612012002';
+import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js?v=202612012002';
 
 export function finanzas(cont, S, rango, repintar) {
   limpiar(cont);

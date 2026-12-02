@@ -1,9 +1,9 @@
 // Logística: el estado real de cada pedido y qué hay que empujar hoy.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, diffDias, hoy, agrupar } from '../util.js';
-import { calcular } from '../metrics.js';
-import { esEntregado, esCancelado, esDevuelto, enCamino } from '../parse.js';
-import { donut, barras, columnas, leyenda, C } from '../charts.js';
-import { banda, kpi, tabla, filtros } from '../ui.js';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, diffDias, hoy, agrupar } from '../util.js?v=202612012002';
+import { calcular } from '../metrics.js?v=202612012002';
+import { esEntregado, esCancelado, esDevuelto, enCamino } from '../parse.js?v=202612012002';
+import { donut, barras, columnas, leyenda, C } from '../charts.js?v=202612012002';
+import { banda, kpi, tabla, filtros } from '../ui.js?v=202612012002';
 
 // Grupos en que se puede partir la operación.
 const GRUPOS = [

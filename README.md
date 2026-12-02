@@ -88,3 +88,13 @@ js/
 ```
 
 Única dependencia externa: [SheetJS](https://sheetjs.com/) por CDN, para leer archivos `.xlsx`.
+
+## Publicar un cambio
+
+Antes de hacer commit, corre:
+
+```bash
+python3 release.py
+```
+
+Eso le pone un número de versión a cada `import`, para que el navegador descargue el código nuevo en vez de servir la copia que tenía guardada. El número queda visible en Ajustes → Versión.

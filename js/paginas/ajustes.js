@@ -1,8 +1,8 @@
 // Ajustes: cómo se ve la app y qué queda pendiente por hacer.
-import { el, limpiar, COP, uid } from '../util.js';
-import { banda, TEMAS } from '../ui.js';
-import { FONDOS, ACENTOS, FUENTES, TAMANOS, REDONDEZ, DENSIDADES, DEFECTO, leerLook, guardarLook } from '../look.js';
-import { setCfg } from '../store.js';
+import { el, limpiar, COP, uid } from '../util.js?v=202612012002';
+import { banda, TEMAS } from '../ui.js?v=202612012002';
+import { FONDOS, ACENTOS, FUENTES, TAMANOS, REDONDEZ, DENSIDADES, DEFECTO, leerLook, guardarLook } from '../look.js?v=202612012002';
+import { setCfg } from '../store.js?v=202612012002';
 
 function grupo(titulo, nota, hijos) {
   return el('div', { class: 'card', style: { marginBottom: '13px' } },
@@ -90,6 +90,24 @@ export function ajustes(cont, S, _r, repintar) {
       } }, 'Guardar')))));
   B.append(el('div', { class: 'note' },
     'El ciclo de caja es cuántos días pasan entre que pagas la pauta y te vuelve esa plata en ganancia entregada. Es el número que decide cuánta pauta aguanta tu saldo.'));
+
+  // ---- versión --------------------------------------------------------------
+  const ver = document.querySelector('meta[name="app-version"]')?.content || 'sin número';
+  const bonita = /^\d{12}$/.test(ver)
+    ? `${ver.slice(6,8)}/${ver.slice(4,6)}/${ver.slice(0,4)} a las ${ver.slice(8,10)}:${ver.slice(10,12)}`
+    : ver;
+  B.append(el('h2', {}, 'Versión'),
+    el('p', { class: 'sub' }, 'Si acabo de subir un cambio y no lo ves, dale a buscar actualización: eso le pide al navegador que bote la copia vieja.'));
+  B.append(el('div', { class: 'card' }, el('div', { class: 'row' },
+    el('div', {}, el('span', { class: 'k' }, el('span', { class: 'pip' }), 'Versión instalada'),
+      el('span', { class: 'v sm' }, bonita)),
+    el('div', { style: { flex: '0 0 auto', minWidth: 'auto' } },
+      el('button', { class: 'btn pri', onclick: async () => {
+        try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
+        const u = new URL(location.href);
+        u.searchParams.set('r', Date.now());
+        location.replace(u.toString());
+      } }, 'Buscar actualización')))));
 
   // ---- pendientes -----------------------------------------------------------
   B.append(el('h2', {}, 'Lo que falta por terminar'),
