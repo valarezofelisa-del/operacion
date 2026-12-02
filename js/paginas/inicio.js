@@ -1,14 +1,14 @@
 // Inicio: dónde está tu plata hoy.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012232';
-import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012232';
-import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012232';
-import { saldoActual, resumen } from '../wallet.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012241';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012241';
+import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012241';
+import { saldoActual, resumen } from '../wallet.js?v=202612012241';
 
 export function inicio(cont, S, rango) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
-  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico';
+  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico';
 
   if (!S.pedidos.length) {
     cont.append(banda('Inicio', 'Todavía no has cargado pedidos. Ve a Datos y suelta el export de Dropi para que el panel cobre vida.', per),
@@ -95,6 +95,27 @@ export function inicio(cont, S, rango) {
     alto: 230, formatoY: v => NUM(v), etiqueta: 'Pedidos generados y entregados por día',
     tip: f => `${f.etiqueta}\n${f.pedidos} generados\n${f.entregas} entregados\n${COPk(f.venta)} vendido`
   }));
+
+  // ---- día por día ---------------------------------------------------------
+  B.append(el('h2', {}, 'Día por día'),
+    el('p', { class: 'sub' }, '"Cayeron" son los pedidos que entraron ese día. "Enviados" son las guías que se generaron. "Entregados" son los que llegaron, que casi nunca son los mismos del día: por eso la plata entra después. Toca una columna para ordenar.'));
+  B.append(tabla([...serie].reverse().map(d => ({
+    fecha: corto(d.fecha), cayeron: d.pedidos, enviados: d.enviados, entregados: d.entregas,
+    novedades: d.novedades, unidades: d.unidades, venta: d.venta,
+    entro: d.entra, salio: -d.sale, neto: d.neto
+  })), [
+    { k: 'fecha', t: 'Día', num: false },
+    { k: 'cayeron', t: 'Cayeron', fmt: NUM },
+    { k: 'enviados', t: 'Enviados', fmt: NUM },
+    { k: 'entregados', t: 'Entregados', fmt: NUM },
+    { k: 'novedades', t: 'Novedades', fmt: NUM },
+    { k: 'unidades', t: 'Unidades', fmt: NUM },
+    { k: 'venta', t: 'Vendido', fmt: COPk },
+    { k: 'entro', t: 'Entró', fmt: COP, cel: d => el('span', { class: 'pos' }, COP(d.entro)) },
+    { k: 'salio', t: 'Salió', fmt: COP },
+    { k: 'neto', t: 'Neto del día', fmt: COP,
+      cel: d => el('span', { class: d.neto >= 0 ? 'pos' : 'neg' }, COP(d.neto)) }
+  ], { buscar: false, csv: 'dia-por-dia.csv', alto: '440px' }));
 
   // ---- mes a mes ----------------------------------------------------------
   const meses = porMes(S.pedidos, S.gastos, S.campanas, S.cfg);

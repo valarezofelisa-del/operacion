@@ -1,15 +1,15 @@
 // Meta: en qué se va la pauta, campaña por campaña y anuncio por anuncio.
-import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012232';
-import { calcular, serieDiaria, agruparMeta } from '../metrics.js?v=202612012232';
-import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla } from '../ui.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012241';
+import { calcular, serieDiaria, agruparMeta } from '../metrics.js?v=202612012241';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla } from '../ui.js?v=202612012241';
 
 export function meta(cont, S, rango) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
   const camp = m._C;
 
-  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico';
+  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico';
   cont.append(banda('Meta',
     'Lo que gastas en pauta contra lo que esa pauta te trajo. El CPA de Meta cuenta pedidos generados; el CPA real cuenta solo los que de verdad se entregaron.', per));
   const cont0 = cont;
@@ -57,6 +57,28 @@ export function meta(cont, S, rango) {
     alto: 240, etiqueta: 'Pauta diaria contra ganancia entregada',
     tip: f => `${f.etiqueta}\nPauta ${COPk(f.pauta)}\nGanancia ${COPk(f.entra)}\n${f.pedidos} pedidos · ${f.entregas} entregas`
   }));
+
+  // ---- día por día ------------------------------------------------------
+  cont.append(el('h2', {}, 'Día por día'),
+    el('p', { class: 'sub' }, 'Qué pasó cada día: cuánto metiste en pauta, cuántos pedidos cayeron con esa pauta, a cómo te salió cada uno, cuánto entró de las entregas y si ese día ganaste o perdiste.'));
+  if (serie.sinDesglosePauta) cont.append(el('div', { class: 'note w' },
+    'Tu export de Meta no viene separado por día, así que la pauta se reparte en partes iguales entre los días del período. Para verla real: en Ads Manager, abre Desglose → Por tiempo → Día antes de exportar.'));
+  cont.append(tabla([...serie].reverse().map(d => ({
+    fecha: corto(d.fecha), pauta: d.pauta, pedidos: d.pedidos, cpa: d.cpa,
+    entregados: d.entregas, entro: d.entra, neto: d.neto, caja: d.caja
+  })), [
+    { k: 'fecha', t: 'Día', num: false },
+    { k: 'pauta', t: 'Pauta', fmt: COP },
+    { k: 'pedidos', t: 'Pedidos', fmt: NUM },
+    { k: 'cpa', t: 'CPA del día', fmt: COP,
+      cel: d => el('span', { class: d.cpa == null ? '' : d.cpa > m.margenPlata ? 'neg' : 'pos' }, COP(d.cpa)) },
+    { k: 'entregados', t: 'Entregados', fmt: NUM },
+    { k: 'entro', t: 'Entró', fmt: COP, cel: d => el('span', { class: 'pos' }, COP(d.entro)) },
+    { k: 'neto', t: 'Ganó o perdió', fmt: COP,
+      cel: d => el('span', { class: d.neto >= 0 ? 'pos' : 'neg' }, COP(d.neto)) },
+    { k: 'caja', t: 'Acumulado', fmt: COPk,
+      cel: d => el('span', { class: d.caja >= 0 ? '' : 'neg' }, COPk(d.caja)) }
+  ], { buscar: false, csv: 'meta-dia-por-dia.csv', alto: '440px' }));
 
   // ---- por campaña -----------------------------------------------------
   const porCamp = agruparMeta(camp, 'campana');

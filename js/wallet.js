@@ -1,6 +1,6 @@
 // Movimientos del wallet de Dropi: de dónde entra y a dónde se va la plata de verdad.
 // Acepta el texto copiado de la tabla de Dropi o un CSV/XLSX exportado.
-import { suma, agrupar, mesDe } from './util.js?v=202612012232';
+import { suma, agrupar, mesDe } from './util.js?v=202612012241';
 
 // Cada concepto de Dropi, traducido a algo que se entienda.
 export const TIPOS = [

@@ -1,10 +1,10 @@
 // Escalado: hasta dónde le puedes meter, paso a paso, sin quedarte sin saldo.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012232';
-import { calcular, agruparMeta } from '../metrics.js?v=202612012232';
-import { saldoActual } from '../wallet.js?v=202612012232';
-import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012232';
-import { columnas, leyenda, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla } from '../ui.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012241';
+import { calcular, agruparMeta } from '../metrics.js?v=202612012241';
+import { saldoActual } from '../wallet.js?v=202612012241';
+import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012241';
+import { columnas, leyenda, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla } from '../ui.js?v=202612012241';
 
 const LUZ = { verde: { bg: 'var(--ok)', ic: '✓' }, amarillo: { bg: 'var(--warn)', ic: '!' },
   rojo: { bg: 'var(--bad)', ic: '×' }, gris: { bg: 'var(--dim)', ic: '?' } };
@@ -12,7 +12,7 @@ const LUZ = { verde: { bg: 'var(--ok)', ic: '✓' }, amarillo: { bg: 'var(--warn
 export function escaladoPag(cont, S, rango, repintar) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
-  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico';
+  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico';
 
   if (!S.pedidos.length) {
     cont.append(banda('Escalado', 'Carga primero los pedidos en Datos para poder decirte si este producto aguanta más pauta.', per),

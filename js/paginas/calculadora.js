@@ -1,9 +1,9 @@
 // Calculadora: cuánto puedo gastar en pauta por día sin quedarme corto.
-import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012232';
-import { calcular } from '../metrics.js?v=202612012232';
-import { barras, PALETA, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla } from '../ui.js?v=202612012232';
-import { setCfg } from '../store.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012241';
+import { calcular } from '../metrics.js?v=202612012241';
+import { barras, PALETA, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla } from '../ui.js?v=202612012241';
+import { setCfg } from '../store.js?v=202612012241';
 
 export function calculadora(cont, S, rango, repintar) {
   limpiar(cont);
@@ -11,7 +11,7 @@ export function calculadora(cont, S, rango, repintar) {
 
   cont.append(banda('Calculadora de pauta',
     'Cuánto puedes gastar al día sin trabajar gratis. Todo sale de tus números reales: mueve los supuestos y mira qué pasa.',
-    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico'));
+    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico'));
   const cont0 = cont;
   cont = el('div', { class: 'inner pad-top fade' });
   cont0.append(cont);

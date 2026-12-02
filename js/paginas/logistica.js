@@ -1,9 +1,9 @@
 // Logística: el estado real de cada pedido y qué hay que empujar hoy.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, diffDias, hoy, agrupar } from '../util.js?v=202612012232';
-import { calcular } from '../metrics.js?v=202612012232';
-import { esEntregado, esCancelado, esDevuelto, enCamino } from '../parse.js?v=202612012232';
-import { donut, barras, columnas, leyenda, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla, filtros } from '../ui.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, diffDias, hoy, agrupar } from '../util.js?v=202612012241';
+import { calcular } from '../metrics.js?v=202612012241';
+import { esEntregado, esCancelado, esDevuelto, enCamino } from '../parse.js?v=202612012241';
+import { donut, barras, columnas, leyenda, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla, filtros } from '../ui.js?v=202612012241';
 
 // Grupos en que se puede partir la operación.
 const GRUPOS = [
@@ -26,7 +26,7 @@ export function logistica(cont, S, rango, repintar) {
   limpiar(cont);
   const m = calcular(S.pedidos, S.gastos, S.campanas, S.cfg, rango);
   const P = m._P;
-  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico';
+  const per = rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico';
 
   if (!P.length) {
     cont.append(banda('Logística', 'No hay pedidos en este período. Cambia el filtro de fechas o carga un export nuevo en Datos.', per),

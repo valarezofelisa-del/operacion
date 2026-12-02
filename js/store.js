@@ -1,5 +1,5 @@
 // Estado de la app, guardado en el navegador (localStorage).
-import { uid, hoy } from './util.js?v=202612012232';
+import { uid, hoy } from './util.js?v=202612012241';
 
 const CLAVE = 'operacion.v1';
 

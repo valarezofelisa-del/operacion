@@ -1,7 +1,7 @@
 // Todos los cálculos del negocio en un solo lugar.
-import { suma, prom, mediana, agrupar, diffDias, hoy, mesDe } from './util.js?v=202612012232';
-import { esEntregado, esCancelado, esDevuelto, enCamino } from './parse.js?v=202612012232';
-import { ES_RETIRO } from './store.js?v=202612012232';
+import { suma, prom, mediana, agrupar, diffDias, hoy, mesDe } from './util.js?v=202612012241';
+import { esEntregado, esCancelado, esDevuelto, enCamino } from './parse.js?v=202612012241';
+import { ES_RETIRO } from './store.js?v=202612012241';
 
 // Un pedido cuenta para la tasa de entrega solo cuando ya tuvo tiempo de llegar.
 export const esMaduro = (p, dias) => {
@@ -104,40 +104,62 @@ function histograma(v) {
     .sort((a, b) => a.dias - b.dias);
 }
 
-// Serie diaria: pedidos que entran, entregas que salen, plata que entra y sale.
+// Serie diaria: pedidos que entran, guías que salen, entregas, y plata que entra y sale.
 export function serieDiaria(m, gastos, campanas, cfg) {
   const { _P: P, rango } = m;
   const fechas = new Set();
-  P.forEach(p => { if (p.fecha) fechas.add(p.fecha); if (p.fechaMov && esEntregado(p)) fechas.add(p.fechaMov); });
+  P.forEach(p => {
+    if (p.fecha) fechas.add(p.fecha);
+    if (p.fechaGuia) fechas.add(p.fechaGuia);
+    if (p.fechaMov && esEntregado(p)) fechas.add(p.fechaMov);
+  });
   gastos.forEach(g => fechas.add(g.fecha));
   campanas.forEach(c => { if (c.fecha) fechas.add(c.fecha); });
   let dias = [...fechas].filter(Boolean).sort();
   if (rango) dias = dias.filter(d => d >= rango.desde && d <= rango.hasta);
   if (!dias.length) return [];
 
-  const porDiaCamp = agrupar(campanas.filter(c => c.fecha), c => c.fecha);
+  // Un export de Meta sin desglose por día trae todas las filas con la misma
+  // fecha (la del inicio del informe). Repartirlo todo en ese día mentiría,
+  // así que en ese caso se prorratea entre los días del período.
+  const fechasCamp = new Set(campanas.filter(c => c.fecha).map(c => c.fecha));
+  const sinDesglose = fechasCamp.size <= 1;
+  const conFecha = sinDesglose ? [] : campanas.filter(c => c.fecha);
+  const prorrateables = sinDesglose ? campanas : campanas.filter(c => !c.fecha);
+  const pautaRepartida = suma(prorrateables, c => c.gasto) / dias.length;
+
+  const porDiaCamp = agrupar(conFecha, c => c.fecha);
   const porDiaGasto = agrupar(gastos, g => g.fecha);
   const herrDia = suma(cfg.herramientas, h => h.valor) / 30;
-  // si Meta no trae fechas, se reparte la pauta del período en partes iguales
-  const pautaSinFecha = suma(campanas.filter(c => !c.fecha), c => c.gasto) / dias.length;
 
   let caja = 0;
-  return dias.map(d => {
+  const out = dias.map(d => {
     const nuevos = P.filter(p => p.fecha === d);
+    const enviados = P.filter(p => p.fechaGuia === d);
     const ent = P.filter(p => p.fechaMov === d && esEntregado(p));
     const entra = suma(ent, p => p.ganancia);
-    const pautaD = suma(porDiaCamp.get(d) || [], c => c.gasto) + pautaSinFecha
-      + suma((porDiaGasto.get(d) || []).filter(g => g.categoria === 'Pauta'), g => g.valor);
-    const otrosD = suma((porDiaGasto.get(d) || []).filter(g => !ES_RETIRO(g.categoria) && g.categoria !== 'Pauta'), g => g.valor);
-    const retiroD = suma((porDiaGasto.get(d) || []).filter(g => ES_RETIRO(g.categoria)), g => g.valor);
+    const pautaD = suma(porDiaCamp.get(d) || [], c => c.gasto) + pautaRepartida
+      + suma((porDiaGasto.get(d) || []).filter(x => x.categoria === 'Pauta'), x => x.valor);
+    const otrosD = suma((porDiaGasto.get(d) || []).filter(x => !ES_RETIRO(x.categoria) && x.categoria !== 'Pauta'), x => x.valor);
+    const retiroD = suma((porDiaGasto.get(d) || []).filter(x => ES_RETIRO(x.categoria)), x => x.valor);
     const sale = pautaD + otrosD + herrDia;
     caja += entra - sale;
     return {
-      fecha: d, pedidos: nuevos.length, entregas: ent.length,
-      venta: suma(nuevos, p => p.venta), entra, pauta: pautaD,
-      otros: otrosD + herrDia, retiro: retiroD, sale, neto: entra - sale, caja
+      fecha: d,
+      pedidos: nuevos.length, enviados: enviados.length, entregas: ent.length,
+      novedades: nuevos.filter(p => p.novedad).length,
+      cancelados: nuevos.filter(esCancelado).length,
+      unidades: suma(nuevos, p => p.unidades),
+      venta: suma(nuevos, p => p.venta),
+      ganGenerada: suma(nuevos, p => p.ganancia),
+      entra, pauta: pautaD, otros: otrosD + herrDia, retiro: retiroD, sale,
+      neto: entra - sale, caja,
+      cpa: nuevos.length ? pautaD / nuevos.length : null,
+      pautaProrrateada: sinDesglose || prorrateables.length > 0
     };
   });
+  out.sinDesglosePauta = sinDesglose && campanas.length > 0;
+  return out;
 }
 
 // Resumen mes a mes, como en tu app de finanzas.

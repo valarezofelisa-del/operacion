@@ -1,5 +1,5 @@
 // Gráficas en SVG puro: sin librerías, sin build, funcionan offline.
-import { el, limpiar, COPk, NUM } from './util.js?v=202612012232';
+import { el, limpiar, COPk, NUM } from './util.js?v=202612012241';
 
 const NS = 'http://www.w3.org/2000/svg';
 const s = (t, a = {}) => { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, v); return n; };

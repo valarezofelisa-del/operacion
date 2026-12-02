@@ -1,10 +1,10 @@
 // Finanzas: gastos diarios, flujo de caja y si el negocio es rentable de verdad.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js?v=202612012232';
-import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012232';
-import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012232';
-import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012232';
-import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js?v=202612012232';
-import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js?v=202612012232';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js?v=202612012241';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012241';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012241';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012241';
+import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js?v=202612012241';
+import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js?v=202612012241';
 
 export function finanzas(cont, S, rango, repintar) {
   limpiar(cont);
@@ -15,7 +15,7 @@ export function finanzas(cont, S, rango, repintar) {
     m.rentable
       ? `El negocio es rentable en este período: entraron ${COPk(m.ganEstimada)} de ganancia y salieron ${COPk(m.gastoTotal)} en gastos, así que te quedan ${COP(m.plataLibre)}.`
       : `En este período el negocio no da: ${COPk(m.ganEstimada)} de ganancia contra ${COPk(m.gastoTotal)} de gastos. Vas en ${COP(m.plataLibre)}.`,
-    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} días` : 'Todo el histórico'));
+    rango ? `${corto(rango.desde)} – ${corto(rango.hasta)} · ${m.dias} ${m.dias === 1 ? 'día' : 'días'}` : 'Todo el histórico'));
   const cont0 = cont;
   cont = el('div', { class: 'inner pad-top fade' });
   cont0.append(cont);
