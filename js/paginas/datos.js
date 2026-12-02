@@ -1,7 +1,8 @@
 // Datos: donde sueltas los archivos cada día y haces copia de seguridad.
 import { el, limpiar, COP, NUM, descargar, hoy, uid } from '../util.js';
 import { leerArchivo, leerDropi, leerMeta, fusionarPedidos } from '../parse.js';
-import { setPedidos, setCampanas, setCfg, exportar, importar, borrarTodo, DEFECTOS } from '../store.js';
+import { leerTexto, leerFilas, fusionar as fusionarWallet, saldoActual } from '../wallet.js';
+import { setPedidos, setCampanas, setWallet, setSaldo, setOtraPlata, setCfg, exportar, importar, borrarTodo, DEFECTOS } from '../store.js';
 import { banda, kpi } from '../ui.js';
 import { C } from '../charts.js';
 
@@ -55,15 +56,92 @@ export function datos(cont, S, _rango, repintar) {
           repintar();
         } catch (e) { decir('No pude leer el archivo: ' + e.message, true); }
       }
+    }),
+    zona({
+      titulo: 'Movimientos del wallet',
+      texto: 'Export del wallet de Dropi (.csv o .xlsx)',
+      acepta: '.csv,.xlsx,.xls',
+      onArchivo: async f => {
+        try {
+          const buf = await leerArchivo(f);
+          const XL = window.XLSX;
+          if (!XL) throw new Error('No cargó la librería de Excel.');
+          const wb = XL.read(buf, { type: 'array', raw: false });
+          const filas = XL.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: null, raw: false });
+          const nuevos = leerFilas(filas);
+          if (!nuevos.length) throw new Error('No reconocí las columnas. Mejor copia y pega la tabla abajo.');
+          const todos = fusionarWallet(S.wallet, nuevos);
+          setWallet(todos);
+          decir(`Leí ${nuevos.length} movimientos. Saldo actual: ${COP(saldoActual(todos))}.`);
+          repintar();
+        } catch (e) { decir('No pude leer el archivo: ' + e.message, true); }
+      }
     })));
   cont.append(aviso);
+
+  // ---- pegar la tabla del wallet -----------------------------------------
+  cont.append(el('h2', {}, 'Pegar el movimiento del wallet'),
+    el('p', { class: 'sub' }, 'En Dropi abre el movimiento de tu wallet, selecciona la tabla completa con el mouse, cópiala con Ctrl+C y pégala aquí. De ahí sale tu saldo real, cuánto te cobraron por devoluciones y cuánta plata pasaste a la tarjeta para pauta.'));
+  const ta = el('textarea', { rows: 5, placeholder: '298417121  01/12/2026 1:41 p. m.  SALIDA  -$ 50.000  $ 612.632  SALIDA POR RECARGA DE TARJETA DE CREDITO…' });
+  cont.append(el('div', { class: 'card' }, ta,
+    el('div', { class: 'row', style: { marginTop: '10px' } },
+      el('div', { style: { flex: '0 0 auto', minWidth: 'auto' } },
+        el('button', { class: 'btn pri', onclick: () => {
+          try {
+            const nuevos = leerTexto(ta.value);
+            if (!nuevos.length) { decir('No encontré movimientos en ese texto. Copia la tabla completa, con la columna del ID.', true); return; }
+            const todos = fusionarWallet(S.wallet, nuevos);
+            setWallet(todos); ta.value = '';
+            decir(`Leí ${nuevos.length} movimientos (${todos.length} en total). Saldo actual: ${COP(saldoActual(todos))}.`);
+            repintar();
+          } catch (e) { decir('No pude leer el texto: ' + e.message, true); }
+        } }, 'Leer movimientos')),
+      S.wallet.length ? el('div', { style: { flex: '0 0 auto', minWidth: 'auto' } },
+        el('button', { class: 'btn gho dgr', onclick: () => {
+          if (confirm('¿Borrar los movimientos del wallet?')) { setWallet([]); repintar(); }
+        } }, `Borrar los ${S.wallet.length} movimientos`)) : null)));
+
+  // ---- plata que tengo ------------------------------------------------------
+  cont.append(el('h2', {}, 'La plata que tengo'),
+    el('p', { class: 'sub' }, 'Si pegaste el wallet, el saldo de Dropi sale solo. Lo de abajo es para lo que tengas por fuera: efectivo, otra cuenta, lo que sea.'));
+  const sal = el('input', { type: 'number', value: S.saldoManual ?? '', placeholder: 'Ej: 562432', step: 1000 });
+  const auto = saldoActual(S.wallet);
+  const otras = el('div', { class: 'grid g2' });
+  const pintarOtras = () => {
+    limpiar(otras);
+    (S.otraPlata || []).forEach(o => {
+      const nm = el('input', { type: 'text', value: o.nombre });
+      const vl = el('input', { type: 'number', value: o.valor, step: 1000 });
+      const act = () => { o.nombre = nm.value; o.valor = +vl.value || 0; setOtraPlata(S.otraPlata); repintar(); };
+      nm.addEventListener('change', act); vl.addEventListener('change', act);
+      otras.append(el('div', { class: 'card' }, el('div', { class: 'row' },
+        el('div', {}, el('label', { class: 'f' }, 'Dónde está'), nm),
+        el('div', { style: { maxWidth: '150px' } }, el('label', { class: 'f' }, 'Cuánto'), vl),
+        el('div', { style: { flex: '0 0 auto', minWidth: 'auto' } },
+          el('button', { class: 'btn sm gho dgr', onclick: () => { setOtraPlata(S.otraPlata.filter(x => x !== o)); repintar(); } }, 'Quitar')))));
+    });
+  };
+  pintarOtras();
+  cont.append(el('div', { class: 'card' }, el('div', { class: 'row' },
+    el('div', { style: { maxWidth: '220px' } },
+      el('label', { class: 'f' }, 'Saldo del wallet de Dropi'), sal),
+    el('div', { style: { flex: '0 0 auto', minWidth: 'auto' } },
+      el('button', { class: 'btn', onclick: () => { setSaldo(sal.value); repintar(); } }, 'Guardar')),
+    auto != null ? el('div', { style: { flex: '1' } },
+      el('span', { class: 's' }, `Del wallet pegado sale ${COP(auto)}, y ese manda sobre lo que escribas aquí.`)) : null)),
+    otras,
+    el('button', { class: 'btn', style: { marginTop: '10px' }, onclick: () => {
+      setOtraPlata([...(S.otraPlata || []), { id: uid(), nombre: 'Efectivo', valor: 0 }]); repintar();
+    } }, '+ Agregar otra plata'));
 
   cont.append(el('div', { class: 'grid g4', style: { marginTop: '14px' } },
     kpi('Pedidos cargados', NUM(S.pedidos.length),
       S.ultimaCarga ? 'Última carga ' + new Date(S.ultimaCarga).toLocaleString('es-CO') : 'Nunca', { ac: C(1) }),
     kpi('Filas de pauta', NUM(S.campanas.length),
       S.ultimaCargaMeta ? 'Última carga ' + new Date(S.ultimaCargaMeta).toLocaleString('es-CO') : 'Nunca', { ac: C(5) }),
-    kpi('Movimientos', NUM(S.gastos.length), 'Gastos y retiros registrados', { ac: C(3) }),
+    kpi('Movimientos del wallet', NUM(S.wallet.length),
+      S.ultimaCargaWallet ? 'Última carga ' + new Date(S.ultimaCargaWallet).toLocaleString('es-CO') : 'Nunca', { ac: C(6) }),
+    kpi('Gastos a mano', NUM(S.gastos.length), 'Gastos y retiros registrados', { ac: C(3) }),
     kpi('Herramientas al mes', COP(S.cfg.herramientas.reduce((t, h) => t + h.valor, 0)),
       S.cfg.herramientas.map(h => h.nombre).join(' · ') || 'Ninguna', { ac: C(2) })));
 

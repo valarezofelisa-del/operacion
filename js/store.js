@@ -5,7 +5,7 @@ const CLAVE = 'operacion.v1';
 
 export const DEFECTOS = {
   diasMaduro: 8,            // días desde la guía para contar un pedido en la tasa de entrega
-  costoDevolucion: 29200,   // COP por pedido devuelto
+  costoDevolucion: 14610,   // COP por pedido devuelto (Dropi lo cobra como "entrega no efectiva")
   herramientas: [           // gastos fijos mensuales
     { id: 'h1', nombre: 'Luci Bot', valor: 159989 },
     { id: 'h2', nombre: 'Luci Sales', valor: 180000 }
@@ -17,10 +17,14 @@ export const DEFECTOS = {
 const VACIO = {
   pedidos: [],      // del export de Dropi
   campanas: [],     // del export de Meta / Lucid
+  wallet: [],       // movimientos del wallet de Dropi
   gastos: [],       // {id, fecha, concepto, categoria, valor}
+  saldoManual: null,// saldo que escribiste a mano, si no has pegado el wallet
+  otraPlata: [],    // {id, nombre, valor} — efectivo, banco, lo que tengas aparte
   cfg: { ...DEFECTOS },
   ultimaCarga: null,
-  ultimaCargaMeta: null
+  ultimaCargaMeta: null,
+  ultimaCargaWallet: null
 };
 
 let S = cargar();
@@ -49,6 +53,12 @@ export function setPedidos(lista) {
 export function setCampanas(lista) {
   S.campanas = lista; S.ultimaCargaMeta = new Date().toISOString(); guardar();
 }
+export function setWallet(lista) {
+  S.wallet = lista; S.ultimaCargaWallet = new Date().toISOString(); guardar();
+}
+export function setSaldo(v) { S.saldoManual = (v === '' || v == null) ? null : +v; guardar(); }
+export function setOtraPlata(lista) { S.otraPlata = lista; guardar(); }
+
 export function addGasto(g) {
   S.gastos.push({ id: uid(), fecha: g.fecha || hoy(), ...g }); 
   S.gastos.sort((a, b) => b.fecha.localeCompare(a.fecha)); guardar();

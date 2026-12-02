@@ -2,7 +2,8 @@
 import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js';
 import { calcular, serieDiaria, porMes } from '../metrics.js';
 import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js';
-import { banda, kpi, tabla } from '../ui.js';
+import { banda, kpi, tabla, circulo } from '../ui.js';
+import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js';
 import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js';
 
 export function finanzas(cont, S, rango, repintar) {
@@ -20,6 +21,24 @@ export function finanzas(cont, S, rango, repintar) {
   cont0.append(cont);
 
   // ---- veredicto -------------------------------------------------------
+  // ---- toda la plata, acomodada -----------------------------------------
+  const enDropi = saldoActual(S.wallet) ?? S.saldoManual;
+  const otra = (S.otraPlata || []).reduce((t, x) => t + (+x.valor || 0), 0);
+  const tengo = (enDropi ?? 0) + otra;
+  cont.append(el('div', { class: 'saldo' },
+    el('div', {},
+      el('span', { class: 'k' }, el('span', { class: 'pip' }), 'La plata que tengo hoy'),
+      el('span', { class: 'v' }, enDropi == null && !otra ? 'Sin registrar' : COP(tengo)),
+      el('div', { class: 'desglose' },
+        el('span', {}, 'Wallet de Dropi', el('b', {}, enDropi == null ? '—' : COP(enDropi))),
+        otra > 0 && el('span', {}, 'Por fuera de Dropi', el('b', {}, COP(otra))),
+        el('span', {}, 'Por caer', el('b', {}, COP(m.ganPorCobrar))),
+        el('span', {}, 'Si todo entra', el('b', {}, COP(tengo + m.ganPorCobrar))),
+        el('span', {}, 'Ya retirado', el('b', {}, COP(m.retiros))))),
+    el('div', {}, el('span', { class: 's' },
+      enDropi == null ? 'Pega el movimiento de tu wallet en Datos' : `${S.wallet.length} movimientos leídos`))));
+
+  cont.append(el('h2', {}, '¿Cómo va el negocio?'));
   cont.append(el('div', { class: 'grid g4' },
     kpi('¿Soy rentable?', m.rentable ? 'Sí' : 'No', `Margen neto ${PCT(m.margenNeto)}`, { ac: m.rentable ? C(2) : C(4), estado: m.rentable ? 'pos' : 'neg' }),
     kpi('Entró', COPk(m.ganEstimada), `${COPk(m.ganCobrada)} ya cayó + ${COPk(m.ganPorCobrar)} por caer`, { ac: C(2) }),
@@ -47,6 +66,66 @@ export function finanzas(cont, S, rango, repintar) {
   barras(chD, desglose.map(d => ({ ...d, detalle: `${d.nombre}: ${COP(d.valor)} (${PCT(d.valor / m.gastoTotal * 100)} del gasto)` })));
   donut(dwG, desglose, { tam: 190, grosor: 28, etiqueta: 'Reparto del gasto',
     centro: { valor: COPk(m.gastoTotal), texto: 'Gastado' } });
+
+  // ---- wallet de Dropi ---------------------------------------------------
+  if (S.wallet.length) {
+    const R = resumenWallet(S.wallet, rango);
+    const t = id => R.porTipo.find(x => x.id === id);
+    const v = id => Math.abs(t(id)?.total ?? 0);
+    cont.append(el('h2', {}, 'Movimiento real del wallet'),
+      el('p', { class: 'sub' }, 'Esto no es estimado: es lo que Dropi de verdad metió y sacó de tu wallet en el período. Toca un renglón para sacarlo del círculo.'));
+    cont.append(el('div', { class: 'grid g4' },
+      kpi('Entró al wallet', COPk(R.entradas), `${R.n} movimientos`, { ac: C(2), estado: 'pos' }),
+      kpi('Salió del wallet', COPk(R.salidas), 'Pauta, retiros, devoluciones y comisiones', { ac: C(4), estado: 'neg' }),
+      kpi('Neto', COP(R.neto), 'Lo que subió o bajó el saldo', { ac: C(1), estado: R.neto >= 0 ? 'pos' : 'neg' }),
+      kpi('Ganancia liberada', COPk(v('ganancia')), `De ${t('ganancia')?.n ?? 0} pedidos entregados`, { ac: C(2) }),
+      kpi('Pasado a la tarjeta', COPk(v('tarjeta')), 'La plata con la que pagas pauta', { ac: C(1) }),
+      kpi('Cobros de devolución', COPk(v('devolucion')), `${t('devolucion')?.n ?? 0} a ${COP(R.costoDevolucion)} cada uno`, { ac: C(4) }),
+      kpi('Retiros', COPk(v('retiro')), 'Transferencias que sacaste', { ac: C(3) }),
+      kpi('Comisiones y fletes', COPk(v('dispersion') + v('mantenim') + v('flete')), 'Dispersión, mantenimiento y flete', { ac: C(7) })));
+
+    const salidas = R.porTipo.filter(x => x.total < 0)
+      .map(x => ({ id: x.id, nombre: x.nombre, valor: x.abs, color: C(x.color), icono: '−', nota: `${x.n} movimientos` }));
+    const entradas = R.porTipo.filter(x => x.total > 0)
+      .map(x => ({ id: 'e_' + x.id, nombre: x.nombre, valor: x.abs, color: C(x.color), icono: '+', nota: `${x.n} movimientos` }));
+    cont.append(el('h2', {}, 'En qué se fue la plata del wallet'));
+    cont.append(circulo('wallet-salidas', salidas,
+      { centroTexto: 'Salió', tam: 200, grosor: 28, etiqueta: 'Salidas del wallet por concepto' }));
+    cont.append(el('h2', {}, 'De dónde entró'));
+    cont.append(circulo('wallet-entradas', entradas,
+      { centroTexto: 'Entró', tam: 200, grosor: 28, etiqueta: 'Entradas al wallet por concepto' }));
+
+    if (R.costoDevolucion && Math.abs(R.costoDevolucion - S.cfg.costoDevolucion) > 500) {
+      cont.append(el('div', { class: 'note w' },
+        `Tus cobros reales de devolución salen en ${COP(R.costoDevolucion)} y tienes configurado ${COP(S.cfg.costoDevolucion)}. Cámbialo en la Calculadora para que la plata libre te quede exacta.`));
+    }
+
+    const serieW = R.porDia.map(d => ({ ...d, etiqueta: corto(d.fecha) }));
+    cont.append(el('h2', {}, 'Saldo del wallet día por día'),
+      el('p', { class: 'sub' }, 'La línea es el saldo que te quedó cada día. Cuando baja mucho es porque pasaste plata a la tarjeta para pauta.'));
+    const chW = el('div', { class: 'chart' });
+    cont.append(el('div', { class: 'card' }, chW,
+      leyenda([{ nombre: 'Entró', color: C(2) }, { nombre: 'Salió', color: C(4) }, { nombre: 'Saldo', color: C(5) }])));
+    requestAnimationFrame(() => columnas(chW, serieW, {
+      series: [{ campo: 'entra', color: C(2) }, { campo: 'sale', color: C(4) }],
+      linea: { campo: 'saldo', color: C(5) }, alto: 270, etiqueta: 'Entradas, salidas y saldo del wallet',
+      tip: f => `${f.etiqueta}\nEntró ${COPk(f.entra)}\nSalió ${COPk(f.sale)}\nSaldo ${COPk(f.saldo)}`
+    }));
+
+    cont.append(tabla(R.movimientos.map(r => ({
+      fecha: corto(r.fecha), tipo: TIPOS.find(t2 => t2.id === r.tipo)?.nombre ?? r.tipo,
+      monto: r.monto, saldo: r.saldo, concepto: r.concepto
+    })), [
+      { k: 'fecha', t: 'Fecha', num: false },
+      { k: 'tipo', t: 'Concepto', num: false,
+        cel: r => el('span', { class: 'tag ' + (r.monto > 0 ? 'ok' : 'bd') }, r.tipo) },
+      { k: 'monto', t: 'Monto', fmt: COP,
+        cel: r => el('span', { class: r.monto > 0 ? 'pos' : 'neg' }, COP(r.monto)) },
+      { k: 'saldo', t: 'Saldo', fmt: COP },
+      { k: 'concepto', t: 'Detalle', num: false, titulo: r => r.concepto,
+        cel: r => el('span', {}, r.concepto.slice(0, 60)) }
+    ], { csv: 'wallet.csv', alto: '440px' }));
+  }
 
   // ---- flujo de caja ----------------------------------------------------
   cont.append(el('h2', {}, 'Flujo de caja diario'),

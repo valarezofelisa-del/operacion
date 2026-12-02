@@ -1,5 +1,6 @@
 // Piezas visuales que se repiten en todas las páginas.
-import { el, limpiar, corto, descargar } from './util.js';
+import { el, limpiar, corto, descargar, COP, COPk, PCT } from './util.js';
+import { donut } from './charts.js';
 
 export const TEMAS = [
   { id: 'noche', nombre: 'Noche', muestra: 'linear-gradient(135deg,#5b9dff,#a855f7)' },
@@ -106,4 +107,44 @@ export function filtros(opciones, actual, onCambio) {
       class: 'chip' + (o.id === actual ? ' on' : ''),
       onclick: () => onCambio(o.id)
     }, o.nombre, o.n != null && el('span', { class: 'n' }, o.n))));
+}
+
+
+// Círculo con leyenda en la que cada pedazo se prende y se apaga.
+// clave: dónde se recuerda lo que apagaste. piezas: [{id,nombre,valor,color,icono,nota}]
+export function circulo(clave, piezas, { centroTexto = 'Total', tam = 220, grosor = 30, etiqueta = '' } = {}) {
+  const guardar = ids => { try { localStorage.setItem('operacion.circulo.' + clave, JSON.stringify(ids)); } catch {} };
+  let apagados;
+  try { apagados = new Set(JSON.parse(localStorage.getItem('operacion.circulo.' + clave) || '[]')); }
+  catch { apagados = new Set(); }
+
+  const dw = el('div', { class: 'donut-wrap' });
+  const leyendas = el('div', { class: 'leg' });
+  const caja = el('div', { class: 'hero' }, dw, leyendas);
+
+  function pintar() {
+    const vivas = piezas.filter(p => !apagados.has(p.id));
+    const total = vivas.reduce((t, p) => t + Math.max(0, p.valor), 0);
+    donut(dw, vivas, { tam, grosor, etiqueta,
+      centro: { valor: COPk(total), texto: apagados.size ? centroTexto + ' (filtrado)' : centroTexto } });
+    limpiar(leyendas);
+    piezas.forEach(p => {
+      const off = apagados.has(p.id);
+      const fila = el('button', {
+        class: 'leg-row' + (off ? ' off' : ''), type: 'button',
+        'aria-pressed': String(!off), title: off ? 'Mostrar ' + p.nombre : 'Ocultar ' + p.nombre,
+        onclick: () => { off ? apagados.delete(p.id) : apagados.add(p.id); guardar([...apagados]); pintar(); }
+      },
+        el('span', { class: 'sw', style: { background: off ? 'var(--line)' : p.color } }, off ? '' : (p.icono || '')),
+        el('span', { class: 'nm' }, p.nombre, p.nota && el('small', {}, p.nota)),
+        el('span', { class: 'vl' }, COP(p.valor)));
+      leyendas.append(fila);
+    });
+    if (apagados.size) leyendas.append(el('button', {
+      class: 'btn sm gho', style: { marginTop: '8px', alignSelf: 'flex-start' },
+      onclick: () => { apagados.clear(); guardar([]); pintar(); }
+    }, 'Mostrar todo'));
+  }
+  pintar();
+  return caja;
 }

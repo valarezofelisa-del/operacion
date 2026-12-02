@@ -14,7 +14,7 @@ No necesita servidor, base de datos ni instalar nada. Es HTML y JavaScript puro:
 
 **Calculadora** — Cuánto puedes gastar al día sin trabajar gratis. Calcula tu CPA máximo (el punto donde ganas cero), el reparto de cada peso de margen, tres escenarios de escalado y un simulador para probar combinaciones de pauta, pedidos y tasa de entrega.
 
-**Finanzas** — Gastos diarios, flujo de caja con la caja acumulada, en qué se va la plata y la respuesta a la pregunta de fondo: si el negocio es rentable juntando ganancia, gasto y flujo. Aquí también registras pauta, devoluciones y retiros.
+**Finanzas** — Arriba, cuánta plata tienes hoy: el saldo del wallet de Dropi, lo que tengas por fuera y lo que está por caer. Luego el **movimiento real del wallet** — no estimado, lo que Dropi de verdad metió y sacó — partido por concepto: ganancia liberada, plata pasada a la tarjeta para pauta, cobros de devolución, retiros y comisiones. Después el flujo de caja con la caja acumulada, el registro de gastos y la rentabilidad mes a mes.
 
 Y **Datos**, donde sueltas los archivos y haces copia de seguridad.
 
@@ -24,8 +24,9 @@ Arriba a la izquierda hay cinco temas de color (Noche, Aurora, Atardecer, Menta,
 
 1. En Dropi, exporta **órdenes y productos** del rango que quieras.
 2. En la app, ve a **Datos** y suelta el archivo. Los pedidos se fusionan por ID: no pierdes histórico aunque el export traiga solo los últimos días.
-3. Opcional: en Meta Ads Manager exporta el informe desglosado por campaña y anuncio y suéltalo también.
-4. Registra en **Finanzas** lo que no venga en ningún archivo: devoluciones, retiros, gastos sueltos.
+3. En Dropi abre el movimiento del wallet, selecciona la tabla, cópiala y pégala en Datos. De ahí sale tu saldo real y el costo verdadero de las devoluciones.
+4. Opcional: en Meta Ads Manager exporta el informe desglosado por campaña y anuncio y suéltalo también.
+5. Registra en **Finanzas** lo que no venga en ningún archivo: suscripciones, gastos sueltos.
 
 ## Cómo se calculan las cosas
 
@@ -35,7 +36,9 @@ Arriba a la izquierda hay cinco temas de color (Noche, Aurora, Atardecer, Menta,
 
 **Ganancia estimada.** La ya cobrada de los entregados, más la de los que van en camino multiplicada por la tasa de entrega.
 
-**Costo de devolución.** Las devoluciones ya registradas, más las que se esperan de lo que va en camino, por el costo que configures. El export de Dropi trae ese campo en cero mientras no lo facturen, por eso es un supuesto.
+**Costo de devolución.** Las devoluciones ya registradas, más las que se esperan de lo que va en camino, por el costo que configures. El export de órdenes trae ese campo en cero mientras Dropi no lo facture, por eso es un supuesto — pero si pegas el movimiento del wallet, la app saca el costo real de los cobros de "entrega no efectiva" y te avisa si tu supuesto está lejos.
+
+**La plata que tengo.** El saldo del último movimiento del wallet (o el que escribas a mano en Datos), más lo que registres por fuera de Dropi.
 
 **Margen de envío.** Lo que queda por pedido después de proveedor y flete, antes de pauta.
 
@@ -74,7 +77,8 @@ js/
   metrics.js      todos los cálculos del negocio
   charts.js       gráficas en SVG, sin librerías
   util.js         formato de pesos, fechas y helpers
-  ui.js           banda, tarjetas, tablas ordenables, filtros
+  ui.js           banda, tarjetas, tablas ordenables, filtros, círculo filtrable
+  wallet.js       movimientos del wallet de Dropi
   paginas/        inicio, logistica, meta, calculadora, finanzas, datos
 ```
 
