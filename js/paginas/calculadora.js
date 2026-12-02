@@ -1,9 +1,9 @@
 // Calculadora: cuánto puedo gastar en pauta por día sin quedarme corto.
-import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012002';
-import { calcular } from '../metrics.js?v=202612012002';
-import { barras, PALETA, C } from '../charts.js?v=202612012002';
-import { banda, kpi, tabla } from '../ui.js?v=202612012002';
-import { setCfg } from '../store.js?v=202612012002';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012012';
+import { calcular } from '../metrics.js?v=202612012012';
+import { barras, PALETA, C } from '../charts.js?v=202612012012';
+import { banda, kpi, tabla } from '../ui.js?v=202612012012';
+import { setCfg } from '../store.js?v=202612012012';
 
 export function calculadora(cont, S, rango, repintar) {
   limpiar(cont);

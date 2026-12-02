@@ -1,9 +1,9 @@
 // Inicio: dónde está tu plata hoy.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012002';
-import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012002';
-import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012002';
-import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012002';
-import { saldoActual, resumen } from '../wallet.js?v=202612012002';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012012';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012012';
+import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012012';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012012';
+import { saldoActual, resumen } from '../wallet.js?v=202612012012';
 
 export function inicio(cont, S, rango) {
   limpiar(cont);
@@ -27,7 +27,7 @@ export function inicio(cont, S, rango) {
 
   // ---- círculo filtrable: dónde está la plata ----------------------------
   B.append(el('p', { class: 'sub', style: { marginTop: '0' } },
-    'Toca cualquier renglón de la derecha para sacarlo o meterlo al círculo. Lo que apagues se queda apagado la próxima vez que entres.'));
+    'Toca una pastilla de abajo para sacar ese pedazo del círculo o volverlo a meter. Lo que apagues se queda apagado la próxima vez que entres.'));
   B.append(circulo('inicio', [
     { id: 'cayo', nombre: 'Ya cayó', valor: m.ganCobrada, color: C(2), icono: '✓', nota: `${m.nEntregados} pedidos entregados y pagados` },
     { id: 'porcaer', nombre: 'Por caer', valor: m.ganPorCobrar, color: C(1), icono: '→', nota: `${m.nCamino} en camino, al ${PCT(m.tasaUsada * 100)} de entrega` },

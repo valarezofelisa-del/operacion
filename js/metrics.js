@@ -1,7 +1,7 @@
 // Todos los cálculos del negocio en un solo lugar.
-import { suma, prom, mediana, agrupar, diffDias, hoy, mesDe } from './util.js?v=202612012002';
-import { esEntregado, esCancelado, esDevuelto, enCamino } from './parse.js?v=202612012002';
-import { ES_RETIRO } from './store.js?v=202612012002';
+import { suma, prom, mediana, agrupar, diffDias, hoy, mesDe } from './util.js?v=202612012012';
+import { esEntregado, esCancelado, esDevuelto, enCamino } from './parse.js?v=202612012012';
+import { ES_RETIRO } from './store.js?v=202612012012';
 
 // Un pedido cuenta para la tasa de entrega solo cuando ya tuvo tiempo de llegar.
 export const esMaduro = (p, dias) => {

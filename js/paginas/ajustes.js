@@ -1,8 +1,8 @@
 // Ajustes: cómo se ve la app y qué queda pendiente por hacer.
-import { el, limpiar, COP, uid } from '../util.js?v=202612012002';
-import { banda, TEMAS } from '../ui.js?v=202612012002';
-import { FONDOS, ACENTOS, FUENTES, TAMANOS, REDONDEZ, DENSIDADES, DEFECTO, leerLook, guardarLook } from '../look.js?v=202612012002';
-import { setCfg } from '../store.js?v=202612012002';
+import { el, limpiar, COP, uid } from '../util.js?v=202612012012';
+import { banda, TEMAS } from '../ui.js?v=202612012012';
+import { FONDOS, ACENTOS, FUENTES, TAMANOS, REDONDEZ, DENSIDADES, DEFECTO, leerLook, guardarLook } from '../look.js?v=202612012012';
+import { setCfg } from '../store.js?v=202612012012';
 
 function grupo(titulo, nota, hijos) {
   return el('div', { class: 'card', style: { marginBottom: '13px' } },

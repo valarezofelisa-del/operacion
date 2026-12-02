@@ -1,15 +1,15 @@
 // Enrutador, navegación y temas.
-import { el, qs, limpiar, hoy } from './util.js?v=202612012002';
-import { estado, alCambiar } from './store.js?v=202612012002';
-import { leerLook, guardarLook, aplicar } from './look.js?v=202612012002';
-import { inicio } from './paginas/inicio.js?v=202612012002';
-import { logistica } from './paginas/logistica.js?v=202612012002';
-import { meta } from './paginas/meta.js?v=202612012002';
-import { calculadora } from './paginas/calculadora.js?v=202612012002';
-import { finanzas } from './paginas/finanzas.js?v=202612012002';
-import { datos } from './paginas/datos.js?v=202612012002';
-import { escaladoPag } from './paginas/escaladoPag.js?v=202612012002';
-import { ajustes } from './paginas/ajustes.js?v=202612012002';
+import { el, qs, limpiar, hoy } from './util.js?v=202612012012';
+import { estado, alCambiar } from './store.js?v=202612012012';
+import { leerLook, guardarLook, aplicar } from './look.js?v=202612012012';
+import { inicio } from './paginas/inicio.js?v=202612012012';
+import { logistica } from './paginas/logistica.js?v=202612012012';
+import { meta } from './paginas/meta.js?v=202612012012';
+import { calculadora } from './paginas/calculadora.js?v=202612012012';
+import { finanzas } from './paginas/finanzas.js?v=202612012012';
+import { datos } from './paginas/datos.js?v=202612012012';
+import { escaladoPag } from './paginas/escaladoPag.js?v=202612012012';
+import { ajustes } from './paginas/ajustes.js?v=202612012012';
 
 const PAGINAS = [
   { id: 'inicio', nombre: 'Inicio', ic: '◎', c: 'var(--c1)', render: inicio },

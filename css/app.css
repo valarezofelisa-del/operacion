@@ -277,3 +277,40 @@ html[data-fondovivo="no"] body::before{display:none}
 .pend.listo{opacity:.5}
 .pend.listo .tx{text-decoration:line-through}
 .pend input[type=checkbox]{width:auto;margin:0;cursor:pointer}
+
+/* ===== Círculo con las pastillas debajo ===== */
+.circ{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:18px;
+  position:relative;overflow:hidden}
+.circ::after{content:'';position:absolute;left:50%;top:-120px;width:300px;height:300px;margin-left:-150px;
+  border-radius:50%;background:var(--hero);opacity:.07;filter:blur(34px);pointer-events:none}
+.circ>*{position:relative;z-index:1}
+.circ-leg{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;width:100%}
+.circ-item{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px 6px 10px;cursor:pointer;
+  font-size:12px;color:var(--fg);font-family:inherit;line-height:1.35;
+  transition:.15s var(--ease);-webkit-tap-highlight-color:transparent}
+.circ-item:hover{border-color:var(--dim);transform:translateY(-1px)}
+.circ-item:active{transform:scale(.97)}
+.circ-item .pt{width:9px;height:9px;border-radius:50%;flex:none;transition:.15s}
+.circ-item .nb{color:var(--muted)}
+.circ-item .vl{font-weight:680;font-variant-numeric:tabular-nums}
+.circ-item.off{opacity:.45}
+.circ-item.off .nb,.circ-item.off .vl{text-decoration:line-through}
+.circ-item.off:hover{opacity:.8}
+.circ-item.todo{background:none;border-style:dashed;color:var(--muted);padding:6px 14px}
+@media(max-width:560px){
+  .circ{padding:18px 12px 14px}
+  .circ-item{font-size:11.5px;padding:5px 11px 5px 9px;gap:6px}
+}
+
+/* ===== Barras más delgadas y redondas ===== */
+.bars{gap:12px}
+.bar-row{grid-template-columns:minmax(88px,1.3fr) 3fr minmax(74px,auto);gap:12px}
+.bar-row .tr{height:12px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.bar-row .fl{border-radius:999px;box-shadow:0 1px 6px -2px currentColor}
+.bar-row .vl{font-weight:650}
+@media(max-width:560px){
+  .bar-row{grid-template-columns:minmax(72px,1.2fr) 2fr minmax(62px,auto);gap:9px;font-size:11.5px}
+  .bar-row .tr{height:10px}
+}

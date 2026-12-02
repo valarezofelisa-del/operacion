@@ -1,5 +1,5 @@
 // La lógica de si el producto aguanta que le metas más plata, y de cuánta.
-import { suma, COP } from './util.js?v=202612012002';
+import { suma, COP } from './util.js?v=202612012012';
 
 // ---- ¿este producto se puede escalar? ---------------------------------
 // Cada requisito tiene un mínimo para pasar y un ideal para estar cómodo.

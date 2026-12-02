@@ -1,10 +1,10 @@
 // Finanzas: gastos diarios, flujo de caja y si el negocio es rentable de verdad.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js?v=202612012002';
-import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012002';
-import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012002';
-import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012002';
-import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js?v=202612012002';
-import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js?v=202612012002';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, hoy, mesLargo } from '../util.js?v=202612012012';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012012';
+import { columnas, barras, leyenda, donut, PALETA, C } from '../charts.js?v=202612012012';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012012';
+import { saldoActual, resumen as resumenWallet, TIPOS } from '../wallet.js?v=202612012012';
+import { addGasto, delGasto, CATEGORIAS, ES_RETIRO } from '../store.js?v=202612012012';
 
 export function finanzas(cont, S, rango, repintar) {
   limpiar(cont);
@@ -73,7 +73,7 @@ export function finanzas(cont, S, rango, repintar) {
     const t = id => R.porTipo.find(x => x.id === id);
     const v = id => Math.abs(t(id)?.total ?? 0);
     cont.append(el('h2', {}, 'Movimiento real del wallet'),
-      el('p', { class: 'sub' }, 'Esto no es estimado: es lo que Dropi de verdad metió y sacó de tu wallet en el período. Toca un renglón para sacarlo del círculo.'));
+      el('p', { class: 'sub' }, 'Esto no es estimado: es lo que Dropi de verdad metió y sacó de tu wallet en el período. Toca una pastilla para sacar ese pedazo del círculo.'));
     cont.append(el('div', { class: 'grid g4' },
       kpi('Entró al wallet', COPk(R.entradas), `${R.n} movimientos`, { ac: C(2), estado: 'pos' }),
       kpi('Salió del wallet', COPk(R.salidas), 'Pauta, retiros, devoluciones y comisiones', { ac: C(4), estado: 'neg' }),

@@ -1,5 +1,5 @@
 // Gráficas en SVG puro: sin librerías, sin build, funcionan offline.
-import { el, limpiar, COPk, NUM } from './util.js?v=202612012002';
+import { el, limpiar, COPk, NUM } from './util.js?v=202612012012';
 
 const NS = 'http://www.w3.org/2000/svg';
 const s = (t, a = {}) => { const n = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, v); return n; };
@@ -27,34 +27,50 @@ function enlazar(nodo, texto) {
 }
 
 // ---- Donut --------------------------------------------------------------
+// Se dibuja con círculos y guiones en vez de rebanadas, para que las puntas
+// queden redondas y quede una separación limpia entre pedazos.
 export function donut(cont, datos, { centro, etiqueta, tam = 200, grosor = 26 } = {}) {
   limpiar(cont);
   const total = datos.reduce((t, d) => t + Math.max(0, d.valor), 0);
-  const R = tam / 2, r = R - grosor, C = R;
+  const R = (tam - grosor) / 2, C = 2 * Math.PI * R, M = tam / 2;
   const svg = s('svg', { viewBox: `0 0 ${tam} ${tam}`, width: tam, height: tam, role: 'img',
     'aria-label': etiqueta || 'Distribución' });
+  const g = s('g', { transform: `rotate(-90 ${M} ${M})` });
+  svg.append(g);
 
-  if (total <= 0) {
-    svg.append(s('circle', { cx: C, cy: C, r: (R + r) / 2, fill: 'none', stroke: 'var(--line)', 'stroke-width': grosor }));
-  } else {
-    let a0 = -Math.PI / 2;
-    datos.forEach(d => {
-      const v = Math.max(0, d.valor); if (!v) return;
-      const a1 = a0 + (v / total) * Math.PI * 2;
-      const grande = (a1 - a0) > Math.PI ? 1 : 0;
-      const p = (ang, rad) => [C + rad * Math.cos(ang), C + rad * Math.sin(ang)];
-      const [x1, y1] = p(a0, R), [x2, y2] = p(a1, R), [x3, y3] = p(a1, r), [x4, y4] = p(a0, r);
-      const path = s('path', {
-        d: `M${x1} ${y1}A${R} ${R} 0 ${grande} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${grande} 0 ${x4} ${y4}Z`,
-        fill: d.color, opacity: .95, style: 'cursor:pointer;transition:opacity .14s,transform .14s;transform-origin:center'
+  const base = s('circle', { cx: M, cy: M, r: R, fill: 'none',
+    stroke: 'var(--panel-2)', 'stroke-width': grosor });
+  g.append(base);
+
+  if (total > 0) {
+    const vivos = datos.filter(d => Math.max(0, d.valor) > 0);
+    // La separación se encoge si hay muchos pedazos, para que ninguno desaparezca.
+    const sep = Math.min(grosor * 0.55, C / (vivos.length * 6 || 1));
+    const anima = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    let recorrido = 0;
+    vivos.forEach((d, i) => {
+      const frac = Math.max(0, d.valor) / total;
+      const largo = Math.max(1, frac * C - (vivos.length > 1 ? sep : 0));
+      const arco = s('circle', {
+        cx: M, cy: M, r: R, fill: 'none', stroke: d.color, 'stroke-width': grosor,
+        'stroke-linecap': vivos.length > 1 ? 'round' : 'butt',
+        'stroke-dasharray': `${largo} ${C - largo}`,
+        'stroke-dashoffset': -recorrido,
+        style: 'cursor:pointer;transition:stroke-width .15s,opacity .15s'
       });
-      path.addEventListener('mouseenter', () => { path.setAttribute('opacity', '1'); path.style.transform = 'scale(1.035)'; });
-      path.addEventListener('mouseleave', () => { path.setAttribute('opacity', '.95'); path.style.transform = 'none'; });
-      enlazar(path, `${d.nombre}\n${COPk(d.valor)}  ·  ${(v / total * 100).toFixed(1).replace('.', ',')}%`);
-      svg.append(path);
-      a0 = a1;
+      arco.addEventListener('mouseenter', () => arco.setAttribute('stroke-width', grosor + 5));
+      arco.addEventListener('mouseleave', () => arco.setAttribute('stroke-width', grosor));
+      enlazar(arco, `${d.nombre}\n${COPk(d.valor)}  ·  ${(frac * 100).toFixed(1).replace('.', ',')}%`);
+      if (anima) {
+        arco.style.strokeDasharray = `0 ${C}`;
+        arco.style.transition += `, stroke-dasharray .55s var(--ease) ${i * 70}ms`;
+        requestAnimationFrame(() => { arco.style.strokeDasharray = `${largo} ${C - largo}`; });
+      }
+      g.append(arco);
+      recorrido += frac * C;
     });
   }
+
   const wrap = el('div', { class: 'donut-wrap' }, svg);
   if (centro) wrap.append(el('div', { class: 'donut-mid' },
     el('div', { class: 'big' }, centro.valor), el('div', { class: 'cap' }, centro.texto)));
