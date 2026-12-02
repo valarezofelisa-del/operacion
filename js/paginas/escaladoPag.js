@@ -1,10 +1,10 @@
 // Escalado: hasta dónde le puedes meter, paso a paso, sin quedarte sin saldo.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012214';
-import { calcular, agruparMeta } from '../metrics.js?v=202612012214';
-import { saldoActual } from '../wallet.js?v=202612012214';
-import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012214';
-import { columnas, leyenda, C } from '../charts.js?v=202612012214';
-import { banda, kpi, tabla } from '../ui.js?v=202612012214';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, uid } from '../util.js?v=202612012232';
+import { calcular, agruparMeta } from '../metrics.js?v=202612012232';
+import { saldoActual } from '../wallet.js?v=202612012232';
+import { semaforo, capacidad, escalera, consejos, diagnosticar } from '../escalado.js?v=202612012232';
+import { columnas, leyenda, C } from '../charts.js?v=202612012232';
+import { banda, kpi, tabla } from '../ui.js?v=202612012232';
 
 const LUZ = { verde: { bg: 'var(--ok)', ic: '✓' }, amarillo: { bg: 'var(--warn)', ic: '!' },
   rojo: { bg: 'var(--bad)', ic: '×' }, gris: { bg: 'var(--dim)', ic: '?' } };
@@ -67,7 +67,13 @@ export function escaladoPag(cont, S, rango, repintar) {
     kpi('Tu techo real', COP(cap.techo), `Manda el de ${cap.limitante}`, { ac: C(4) }),
     kpi('Gastas hoy', COP(cap.hoy), `${PCT(cap.techo ? cap.hoy / cap.techo * 100 : 0)} de tu techo`, { ac: C(5), estado: cap.hoy > cap.techo ? 'neg' : 'pos' }),
     kpi('Puedes subir', COP(Math.max(0, cap.margenDeSubida)), cap.margenDeSubida > 0 ? 'Al día, por pasos' : 'Nada: bájale primero', { ac: cap.margenDeSubida > 0 ? C(2) : C(4), estado: cap.margenDeSubida > 0 ? 'pos' : 'neg' }),
-    kpi('Pauta cómoda', COP(cap.objetivo), `Al ${S.cfg.cpaObjetivoPct}% del techo de margen`, { ac: C(6) })));
+    kpi('Pauta cómoda', COP(cap.objetivo), `Al ${S.cfg.cpaObjetivoPct}% del techo de margen`, { ac: C(6) }),
+    kpi('Tasa de entrega', m.tasa == null ? '—' : PCT(m.tasa), `${m.madurosEnt} de ${m.maduros} maduros`,
+      { ac: C(2), estado: m.tasa >= 75 ? 'pos' : m.tasa >= 65 ? 'wrn' : 'neg' }),
+    kpi('CPA que pagas', COP(m.cpaMeta), `Real por entregado ${COP(m.cpaReal)}`,
+      { ac: C(3), estado: m.cpaMeta > m.margenPlata ? 'neg' : 'pos' }),
+    kpi('Margen de plata', COP(m.margenPlata), 'Por pedido, antes de pauta', { ac: C(7) }),
+    kpi('Recoges hoy', COP(m.ganCobrada / m.dias), `${COPk(m.ganCobrada / m.dias * 7)} por semana`, { ac: C(2) })));
 
   // ---- la escalera ---------------------------------------------------------
   B.append(el('h2', {}, 'La escalera, semana a semana'),
@@ -90,7 +96,9 @@ export function escaladoPag(cont, S, rango, repintar) {
     { k: 'pedidosDia', t: 'Pedidos/día', fmt: v => NUM(v, 1) },
     { k: 'pedidosSemana', t: 'Pedidos/sem', fmt: v => NUM(v, 0) },
     { k: 'entregasSemana', t: 'Entregas/sem', fmt: v => NUM(v, 0) },
+    { k: 'vuelveDia', t: 'Vuelve/día', fmt: COP, cel: p => el('span', { class: 'pos' }, COP(p.vuelveSemana / 7)) },
     { k: 'vuelveSemana', t: 'Vuelve/sem', fmt: COPk, cel: p => el('span', { class: 'pos' }, COPk(p.vuelveSemana)) },
+    { k: 'libreDia', t: 'Te queda/día', fmt: COP, cel: p => el('span', { class: p.libreDia >= 0 ? 'pos' : 'neg' }, COP(p.libreDia)) },
     { k: 'libreSemana', t: 'Te queda/sem', fmt: COPk, cel: p => el('span', { class: p.libreSemana >= 0 ? 'pos' : 'neg' }, COPk(p.libreSemana)) },
     { k: 'cajaNecesaria', t: 'Caja necesaria', fmt: COPk },
     { k: 'alcanza', t: '¿Te alcanza?', num: false, fmt: v => v ? 'Sí' : 'No',

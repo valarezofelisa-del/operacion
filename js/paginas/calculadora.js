@@ -1,9 +1,9 @@
 // Calculadora: cuánto puedo gastar en pauta por día sin quedarme corto.
-import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012214';
-import { calcular } from '../metrics.js?v=202612012214';
-import { barras, PALETA, C } from '../charts.js?v=202612012214';
-import { banda, kpi, tabla } from '../ui.js?v=202612012214';
-import { setCfg } from '../store.js?v=202612012214';
+import { el, limpiar, COP, COPk, PCT, NUM, corto } from '../util.js?v=202612012232';
+import { calcular } from '../metrics.js?v=202612012232';
+import { barras, PALETA, C } from '../charts.js?v=202612012232';
+import { banda, kpi, tabla } from '../ui.js?v=202612012232';
+import { setCfg } from '../store.js?v=202612012232';
 
 export function calculadora(cont, S, rango, repintar) {
   limpiar(cont);
@@ -92,10 +92,14 @@ export function calculadora(cont, S, rango, repintar) {
     const cpaR = entregas ? pauta / entregas : 0;
     limpiar(salida);
     salida.append(
-      kpi('Plata libre al día', COP(libre), libre >= 0 ? 'Da' : 'No da: estás poniendo plata', { ac: libre >= 0 ? C(2) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
-      kpi('Al mes', COPk(libre * 30), '30 días a este ritmo', { ac: libre >= 0 ? C(2) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
+      kpi('Recoges al día', COP(bruto), 'Ganancia que te libera Dropi', { ac: C(2), estado: 'pos' }),
+      kpi('Recoges a la semana', COP(bruto * 7), `${COPk(bruto * 30)} al mes`, { ac: C(2), estado: 'pos' }),
+      kpi('Plata libre al día', COP(libre), libre >= 0 ? 'Después de pauta y gastos' : 'No da: estás poniendo plata', { ac: libre >= 0 ? C(1) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
+      kpi('Plata libre a la semana', COP(libre * 7), `${COPk(libre * 30)} al mes`, { ac: libre >= 0 ? C(1) : C(4), estado: libre >= 0 ? 'pos' : 'neg' }),
+      kpi('Pedidos a la semana', NUM(ped * 7, 0), `${NUM(ped, 1)} por día`, { ac: C(6) }),
+      kpi('Entregas a la semana', NUM(entregas * 7, 1), `${NUM(entregas, 1)} por día`, { ac: C(6) }),
       kpi('CPA resultante', COP(cpa), `Real por entregado ${COP(cpaR)}`, { ac: C(3), estado: cpa > m.margenPlata ? 'neg' : 'pos' }),
-      kpi('Entregas al día', NUM(entregas, 1), `${NUM(entregas * 7, 1)} por semana`, { ac: C(6) }));
+      kpi('Pauta a la semana', COP(pauta * 7), `${COPk(pauta * 30)} al mes`, { ac: C(5) }));
     if (libre < 0) salida.append(el('div', { class: 'note w', style: { gridColumn: '1/-1' } },
       `Con esos números pierdes ${COP(-libre)} al día. Para quedar en cero necesitas o bajar la pauta a ${COP(bruto - dev - herr)}, o subir los pedidos a ${NUM((pauta + herr) / Math.max(.01, (mEnv * tasa - (1 - tasa) * S.cfg.costoDevolucion)), 1)} al día.`));
   }

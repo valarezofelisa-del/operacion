@@ -1,5 +1,5 @@
 // La lógica de si el producto aguanta que le metas más plata, y de cuánta.
-import { suma, COP } from './util.js?v=202612012214';
+import { suma, COP } from './util.js?v=202612012232';
 
 // ---- ¿este producto se puede escalar? ---------------------------------
 // Cada requisito tiene un mínimo para pasar y un ideal para estar cómodo.
@@ -99,7 +99,7 @@ export function escalera(m, cap, { pasos = 6, subida = 20, cpa = null } = {}) {
       paso: i, semana: i === 0 ? 'Hoy' : `Semana ${i}`,
       pauta: g, pautaSemana: g * 7, pedidosDia: pedDia, pedidosSemana: pedDia * 7,
       entregasSemana: entDia * 7, ventaSemana: entDia * 7 * (m.ticket ?? 0),
-      vuelveSemana: brutoDia * 7, libreDia, libreSemana: libreDia * 7,
+      vuelveDia: brutoDia, vuelveSemana: brutoDia * 7, libreDia, libreSemana: libreDia * 7,
       cajaNecesaria: cajaNec, alcanza: cajaNec <= cap.caja,
       rentable: libreDia > 0,
       techoCaja: g <= cap.porCaja, techoMargen: g <= cap.porMargen

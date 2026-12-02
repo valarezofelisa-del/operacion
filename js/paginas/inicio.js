@@ -1,9 +1,9 @@
 // Inicio: dónde está tu plata hoy.
-import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012214';
-import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012214';
-import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012214';
-import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012214';
-import { saldoActual, resumen } from '../wallet.js?v=202612012214';
+import { el, limpiar, COP, COPk, PCT, NUM, corto, mesLargo } from '../util.js?v=202612012232';
+import { calcular, serieDiaria, porMes } from '../metrics.js?v=202612012232';
+import { donut, columnas, leyenda, PALETA, C } from '../charts.js?v=202612012232';
+import { banda, kpi, tabla, circulo } from '../ui.js?v=202612012232';
+import { saldoActual, resumen } from '../wallet.js?v=202612012232';
 
 export function inicio(cont, S, rango) {
   limpiar(cont);
