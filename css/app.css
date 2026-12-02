@@ -241,3 +241,39 @@ svg{display:block;overflow:visible}
 .saldo .desglose{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.9);margin-top:12px}
 .saldo .desglose b{display:block;font-size:15px;font-weight:680;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.saldo{grid-template-columns:1fr}.saldo .v{font-size:29px}}
+
+/* ===== Lo que el constructor de temas puede mover ===== */
+body{font-size:var(--basefs,14px)}
+.card{padding:var(--cardpad,16px 17px)}
+.grid{gap:var(--cardgap,13px)}
+th,td{padding:var(--filapad,10px 13px)}
+html[data-fondovivo="no"] body::before{display:none}
+
+/* Paleta de muestras en Ajustes */
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:auto;min-width:76px;border:2px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;
+  cursor:pointer;background:var(--panel);color:var(--fg);font-size:12px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:7px;transition:.15s var(--ease)}
+.swatch:hover{transform:translateY(-2px);border-color:var(--dim)}
+.swatch.on{border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 20%,transparent)}
+.swatch .bola{width:30px;height:30px;border-radius:50%;border:1px solid var(--line)}
+.swatch .barra{width:58px;height:10px;border-radius:99px}
+.conmuta{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;padding:9px 0}
+.conmuta input{width:auto;margin:0}
+
+/* Semáforo de escalado */
+.sem{display:grid;grid-template-columns:34px 1fr auto;gap:13px;align-items:center;padding:12px 14px;
+  border-radius:var(--r-sm);background:var(--panel-2);margin-bottom:9px}
+.sem .luz{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff;font-weight:700}
+.sem .ti{font-size:13.5px;font-weight:620}
+.sem .ti small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
+.sem .vl{font-variant-numeric:tabular-nums;font-weight:680;font-size:14px;text-align:right}
+.veredicto{border-radius:var(--r);padding:20px 22px;color:#fff;margin-bottom:16px;box-shadow:var(--glow)}
+.veredicto h3{font-size:21px;font-weight:700;letter-spacing:-.5px;margin-bottom:5px}
+.veredicto p{font-size:13.5px;opacity:.94;max-width:70ch}
+.pend{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;padding:10px 13px;
+  border-bottom:1px solid var(--line);font-size:13px}
+.pend:last-child{border-bottom:0}
+.pend.listo{opacity:.5}
+.pend.listo .tx{text-decoration:line-through}
+.pend input[type=checkbox]{width:auto;margin:0;cursor:pointer}

@@ -1,22 +1,27 @@
 // Enrutador, navegación y temas.
 import { el, qs, limpiar, hoy } from './util.js';
 import { estado, alCambiar } from './store.js';
-import { TEMAS } from './ui.js';
+import { leerLook, guardarLook, aplicar } from './look.js';
 import { inicio } from './paginas/inicio.js';
 import { logistica } from './paginas/logistica.js';
 import { meta } from './paginas/meta.js';
 import { calculadora } from './paginas/calculadora.js';
 import { finanzas } from './paginas/finanzas.js';
 import { datos } from './paginas/datos.js';
+import { escaladoPag } from './paginas/escaladoPag.js';
+import { ajustes } from './paginas/ajustes.js';
 
 const PAGINAS = [
   { id: 'inicio', nombre: 'Inicio', ic: '◎', c: 'var(--c1)', render: inicio },
   { id: 'logistica', nombre: 'Logística', ic: '⛟', c: 'var(--c6)', render: logistica },
   { id: 'meta', nombre: 'Meta', ic: '◈', c: 'var(--c5)', render: meta },
+  { id: 'escalado', nombre: 'Escalado', ic: '↗', c: 'var(--c7)', render: escaladoPag },
   { id: 'calculadora', nombre: 'Calculadora', ic: '∑', c: 'var(--c3)', render: calculadora },
   { id: 'finanzas', nombre: 'Finanzas', ic: '▤', c: 'var(--c2)', render: finanzas },
-  { id: 'datos', nombre: 'Datos', ic: '↥', c: 'var(--c8)', render: datos }
+  { id: 'datos', nombre: 'Datos', ic: '↥', c: 'var(--c8)', render: datos },
+  { id: 'ajustes', nombre: 'Ajustes', ic: '⚙', c: 'var(--c4)', render: ajustes }
 ];
+const SIN_FECHAS = new Set(['datos', 'ajustes']);
 
 const RANGOS = [
   { id: '7', nombre: '7 días' }, { id: '14', nombre: '14 días' },
@@ -49,7 +54,7 @@ function pintar() {
   const cuerpo = el('div');
   main.append(cuerpo);
   try {
-    p.render(cuerpo, S, p.id === 'datos' ? null : calcRango(), pintar);
+    p.render(cuerpo, S, SIN_FECHAS.has(p.id) ? null : calcRango(), pintar);
   } catch (e) {
     console.error(e);
     limpiar(cuerpo).append(el('div', { class: 'inner pad-top' },
@@ -57,7 +62,7 @@ function pintar() {
   }
 
   // El filtro de fechas va debajo de la banda de color, no aplica en Datos.
-  if (p.id !== 'datos') {
+  if (!SIN_FECHAS.has(p.id)) {
     const chips = el('div', { class: 'inner', style: { marginTop: '22px' } },
       el('div', { class: 'chips' }, RANGOS.map(r =>
         el('button', { class: 'chip' + (r.id === rangoId ? ' on' : ''), onclick: () => {
@@ -70,35 +75,24 @@ function pintar() {
   scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function ponerTema(id) {
-  document.documentElement.dataset.theme = id;
-  localStorage.setItem('operacion.tema', id);
-  qs('.temas').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  pintar();
-}
-
 function montar() {
   const nav = el('div', { class: 'nav' }, PAGINAS.map(p =>
     el('button', { 'data-id': p.id, style: { '--nav-c': p.c },
       onclick: () => { pagina = p.id; location.hash = p.id; pintar(); } },
       el('span', { class: 'ic' }, p.ic), p.nombre)));
 
-  const temas = el('div', { class: 'temas' }, TEMAS.map(t =>
-    el('button', { class: 'tema', 'data-id': t.id, title: t.nombre, 'aria-label': 'Tema ' + t.nombre,
-      style: { background: t.muestra }, onclick: () => ponerTema(t.id) })));
+  const atajo = el('button', { class: 'btn sm gho', style: { width: '100%' },
+    onclick: () => { pagina = 'ajustes'; location.hash = 'ajustes'; pintar(); } }, '⚙  Personalizar');
 
   document.body.append(el('div', { class: 'app' },
     el('aside', { class: 'side' },
       el('div', { class: 'brand' }, el('span', { class: 'mark' }, 'OP'),
         el('div', {}, el('b', {}, 'Operación'), el('small', {}, 'Dropi + Meta'))),
       nav,
-      el('div', { class: 'side-foot' }, temas)),
+      el('div', { class: 'side-foot' }, atajo)),
     el('main', { class: 'main' })));
 
-  const guardado = localStorage.getItem('operacion.tema');
-  document.documentElement.dataset.theme = TEMAS.some(t => t.id === guardado) ? guardado : 'noche';
-  qs('.temas').querySelectorAll('button').forEach(b =>
-    b.classList.toggle('on', b.dataset.id === document.documentElement.dataset.theme));
+  aplicar(leerLook());
 
   addEventListener('hashchange', () => { pagina = location.hash.slice(1) || 'inicio'; pintar(); });
   alCambiar(() => {});

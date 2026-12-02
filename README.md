@@ -12,13 +12,13 @@ No necesita servidor, base de datos ni instalar nada. Es HTML y JavaScript puro:
 
 **Meta** — En qué se va la pauta. Gasto contra ganancia día por día, y tablas por campaña, por conjunto y por anuncio con CPA, costo por mensaje, cierre, CPM, CTR y ROAS. Los anuncios cuyo CPA pasa tu techo salen marcados en rojo.
 
+**Escalado** — Si este producto aguanta más pauta o no, y hasta dónde. Un semáforo de siete requisitos (entrega, volumen, holgura del CPA, margen, novedades, días de entrega, rentabilidad) con un veredicto claro. Después, cuánta pauta aguanta tu caja: como pagas la pauta hoy pero la ganancia vuelve cuando Dropi entrega, tu saldo pone un techo aparte del margen. La escalera semana a semana subiendo 20%, con cuántos pedidos harías, cuánto vuelve y cuánta caja necesitas en cada escalón. Consejos escritos sobre tus propios números. Y un registro de campañas activas que las diagnostica y te dice a cuál subirle y cuál apagar.
+
 **Calculadora** — Cuánto puedes gastar al día sin trabajar gratis. Calcula tu CPA máximo (el punto donde ganas cero), el reparto de cada peso de margen, tres escenarios de escalado y un simulador para probar combinaciones de pauta, pedidos y tasa de entrega.
 
 **Finanzas** — Arriba, cuánta plata tienes hoy: el saldo del wallet de Dropi, lo que tengas por fuera y lo que está por caer. Luego el **movimiento real del wallet** — no estimado, lo que Dropi de verdad metió y sacó — partido por concepto: ganancia liberada, plata pasada a la tarjeta para pauta, cobros de devolución, retiros y comisiones. Después el flujo de caja con la caja acumulada, el registro de gastos y la rentabilidad mes a mes.
 
-Y **Datos**, donde sueltas los archivos y haces copia de seguridad.
-
-Arriba a la izquierda hay cinco temas de color (Noche, Aurora, Atardecer, Menta, Claro). El que elijas se guarda.
+Y dos de servicio: **Datos**, donde sueltas los archivos y haces copia de seguridad, y **Ajustes**, donde armas la pinta de la app — tema base, fondo (negro, carbón, azul noche, café, blanco, hueso, gris), color de acento (diez), fuente, tamaño de letra, redondez de las esquinas y densidad. Ahí mismo están los supuestos del negocio y la lista de lo que falta por terminar.
 
 ## Uso diario
 
@@ -37,6 +37,8 @@ Arriba a la izquierda hay cinco temas de color (Noche, Aurora, Atardecer, Menta,
 **Ganancia estimada.** La ya cobrada de los entregados, más la de los que van en camino multiplicada por la tasa de entrega.
 
 **Costo de devolución.** Las devoluciones ya registradas, más las que se esperan de lo que va en camino, por el costo que configures. El export de órdenes trae ese campo en cero mientras Dropi no lo facture, por eso es un supuesto — pero si pegas el movimiento del wallet, la app saca el costo real de los cobros de "entrega no efectiva" y te avisa si tu supuesto está lejos.
+
+**Ciclo de caja.** Los días entre que pagas la pauta y te vuelve esa plata como ganancia entregada. Por defecto sale de tus propios tiempos (de pedido a guía más de guía a entrega) y se puede fijar a mano en Ajustes. Es el número que decide cuánta pauta aguanta tu saldo: con un gasto diario G llegas a financiar G × ciclo antes de que empiece a volver.
 
 **La plata que tengo.** El saldo del último movimiento del wallet (o el que escribas a mano en Datos), más lo que registres por fuera de Dropi.
 
@@ -79,7 +81,10 @@ js/
   util.js         formato de pesos, fechas y helpers
   ui.js           banda, tarjetas, tablas ordenables, filtros, círculo filtrable
   wallet.js       movimientos del wallet de Dropi
-  paginas/        inicio, logistica, meta, calculadora, finanzas, datos
+  look.js         fondos, acentos, fuentes y densidades
+  escalado.js     semáforo, capacidad de caja, escalera y consejos
+  paginas/        inicio, logistica, meta, escalado, calculadora,
+                  finanzas, datos, ajustes
 ```
 
 Única dependencia externa: [SheetJS](https://sheetjs.com/) por CDN, para leer archivos `.xlsx`.
